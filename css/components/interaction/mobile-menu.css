@@ -162,6 +162,16 @@ body.has-open-popup #mobile-menu-btn {
 	transform: scale(0.99);
 }
 
+.mobile-nav-item.is-active {
+	background: var(--color-primary-light, #eff6ff);
+	border-color: var(--color-primary);
+}
+
+:root.theme-dark .mobile-nav-item.is-active {
+	background: rgba(59, 130, 246, 0.18);
+	border-color: var(--color-primary);
+}
+
 .mobile-nav-icon {
 	width: 32px;
 	height: 32px;

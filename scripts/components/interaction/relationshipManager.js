@@ -153,6 +153,7 @@ export class RelationshipManager {
 		url.searchParams.set("rel_idx", this.currentIndex);
 		url.hash = "";
 		url.searchParams.delete("view");
+		url.searchParams.delete("map_scope");
 		url.searchParams.delete("rel_p1");
 		url.searchParams.delete("rel_p2");
 
@@ -175,6 +176,7 @@ export class RelationshipManager {
 		document.getElementById("analytics-view")?.classList.add(UI_CLASSES.hidden);
 		document.getElementById("fan-chart-view")?.classList.add(UI_CLASSES.hidden);
 		document.getElementById("tree-view")?.classList.remove(UI_CLASSES.hidden);
+		window.app?.router?.updateMapToggleButton?.(false);
 
 		["btn-prev", "btn-next"].forEach((id) => {
 			document.getElementById(id)?.classList.add(UI_CLASSES.hiddenRelNav);

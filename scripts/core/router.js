@@ -30,6 +30,26 @@ const KNOWN_QUERY_PARAMS = new Set([
 	"utm_campaign",
 ]);
 
+const MAP_RETURN_VIEW_LABELS = {
+	tree: "Родове дерево",
+	circle: "Коло роду",
+	fan: "Коло роду",
+	profile: "Профіль",
+	analytics: "Аналітика",
+	relationship: "Порівняння гілок",
+};
+
+const MAP_RETURN_STORAGE_KEY = "geneo_map_return_target";
+
+function normalizeReturnView(viewParam) {
+	return viewParam === "circle" ||
+		viewParam === "fan" ||
+		viewParam === "profile" ||
+		viewParam === "analytics"
+		? viewParam
+		: "tree";
+}
+
 export class AppRouter {
 	constructor(appInstance) {
 		this.app = appInstance;
@@ -41,6 +61,7 @@ export class AppRouter {
 
 		this._mediaQueryList = window.matchMedia("(max-width: 768px)");
 		this._isSwipeTransitioning = false;
+		this._lastNonMapTarget = null;
 
 		window.addEventListener("popstate", this.handlePopState);
 		document.body.addEventListener("click", this._handleDocumentClick);
@@ -522,6 +543,9 @@ export class AppRouter {
 			url.searchParams.delete("timeline_start");
 			url.searchParams.delete("timeline_end");
 		}
+		if (currentView !== "map") {
+			url.searchParams.delete("map_scope");
+		}
 		// Видаляємо hash повністю, щоб не залишалося "#"
 		const cleanUrl = url.pathname + url.search;
 
@@ -596,6 +620,11 @@ export class AppRouter {
 				currentUrl.searchParams.delete("timeline_end");
 				needsUpdate = true;
 			}
+		}
+
+		if (viewParam !== "map" && currentUrl.searchParams.has("map_scope")) {
+			currentUrl.searchParams.delete("map_scope");
+			needsUpdate = true;
 		}
 
 		if (needsUpdate) {
@@ -714,6 +743,8 @@ export class AppRouter {
 		    if (mode === "analytics" && window.innerWidth < 768) breadcrumbsEl.style.display = "none";
 		    else breadcrumbsEl.style.display = "";
 		}
+
+		this.updateMapToggleButton(mode === "map");
 	}
 
 	_renderError() {
@@ -820,6 +851,135 @@ export class AppRouter {
 		}
 	}
 
+	_setLastNonMapTarget(target) {
+		if (!target) return;
+		this._lastNonMapTarget = target;
+		try {
+			sessionStorage.setItem(MAP_RETURN_STORAGE_KEY, JSON.stringify(target));
+		} catch (_) {}
+	}
+
+	_getLastNonMapTarget() {
+		if (this._lastNonMapTarget) return this._lastNonMapTarget;
+		try {
+			const raw = sessionStorage.getItem(MAP_RETURN_STORAGE_KEY);
+			if (raw) {
+				const parsed = JSON.parse(raw);
+				if (parsed && (parsed.type === "view" || parsed.type === "relationship")) {
+					this._lastNonMapTarget = parsed;
+					return parsed;
+				}
+			}
+		} catch (_) {}
+		return null;
+	}
+
+	_resolveReturnTargetFromUrl(url = new URL(window.location)) {
+		const currentMode = url.searchParams.get("mode");
+		if (currentMode === "relationship") {
+			const targetId = url.searchParams.get("target_id");
+			if (targetId) {
+				return {
+					type: "relationship",
+					id: url.searchParams.get("id") || this.app.currentProfileId || this.app.rootPersonId,
+					targetId: String(targetId),
+					relIdx: parseInt(url.searchParams.get("rel_idx"), 10) || 0,
+				};
+			}
+		}
+
+		const currentView = url.searchParams.get("view");
+		if (currentView !== "map") {
+			return { type: "view", view: normalizeReturnView(currentView) };
+		}
+		return null;
+	}
+
+	_getMapReturnLabel() {
+		const target = this._getLastNonMapTarget();
+		if (target?.type === "relationship") {
+			return MAP_RETURN_VIEW_LABELS.relationship;
+		}
+		let view = target?.type === "view" && target.view ? target.view : "tree";
+		if (this._mediaQueryList?.matches && (view === "circle" || view === "fan")) {
+			view = "tree";
+		}
+		return MAP_RETURN_VIEW_LABELS[view] || MAP_RETURN_VIEW_LABELS.tree;
+	}
+
+	isMapViewActive() {
+		const currentUrl = new URL(window.location);
+		const mapViewEl = document.getElementById("map-view");
+		return (
+			currentUrl.searchParams.get("view") === "map" ||
+			Boolean(mapViewEl && !mapViewEl.classList.contains("hidden"))
+		);
+	}
+
+	updateMapToggleButton(isMapActive) {
+		const returnLabel = isMapActive ? this._getMapReturnLabel() : "";
+		const activeTitle = returnLabel ? `Закрити мапу (${returnLabel})` : "Закрити мапу";
+
+		document.querySelectorAll(".js-open-map").forEach((btn) => {
+			btn.classList.toggle("is-active", isMapActive);
+			btn.setAttribute("aria-pressed", isMapActive ? "true" : "false");
+			btn.setAttribute("title", isMapActive ? activeTitle : "Мапа родоводу");
+			btn.setAttribute("aria-label", isMapActive ? activeTitle : "Мапа родоводу");
+		});
+
+		const mobileMapBtn = document.querySelector('.js-mobile-action[data-action="map"]');
+		if (mobileMapBtn) {
+			mobileMapBtn.classList.toggle("is-active", isMapActive);
+			mobileMapBtn.setAttribute("aria-pressed", isMapActive ? "true" : "false");
+			const labelEl = mobileMapBtn.querySelector(".mobile-nav-label");
+			const descEl = mobileMapBtn.querySelector(".mobile-nav-desc");
+			if (labelEl) {
+				labelEl.textContent = isMapActive ? "Закрити мапу" : "Мапа родоводу";
+			}
+			if (descEl) {
+				descEl.textContent = isMapActive
+					? `Повернутися: ${returnLabel || MAP_RETURN_VIEW_LABELS.tree}`
+					: "Географія та розселення роду";
+			}
+		}
+	}
+
+	closeMap() {
+		const targetPersonId = this.app.currentProfileId || this.app.rootPersonId;
+		const target = this._getLastNonMapTarget();
+
+		if (
+			target?.type === "relationship" &&
+			target.targetId &&
+			this.app.managers?.relationship
+		) {
+			this.app.managers.relationship.showComparison(
+				target.id || targetPersonId,
+				target.targetId,
+				null,
+				target.relIdx || 0,
+			);
+			this.updateMapToggleButton(false);
+			return;
+		}
+
+		const fallbackView = target?.type === "view" && target.view ? target.view : "tree";
+		this.navigateToId(targetPersonId, false, fallbackView);
+	}
+
+	toggleMap() {
+		if (this.isMapViewActive()) {
+			this.closeMap();
+			return;
+		}
+
+		const returnTarget = this._resolveReturnTargetFromUrl();
+		if (returnTarget) {
+			this._setLastNonMapTarget(returnTarget);
+		}
+		this.navigateToId(this.app.currentProfileId || this.app.rootPersonId, false, "map");
+	}
+
 	handlePopState() {
 		const currentUrl = new URL(window.location);
 		const mode = currentUrl.searchParams.get("mode");
@@ -863,6 +1023,12 @@ export class AppRouter {
 			const relIdx = parseInt(currentUrl.searchParams.get("rel_idx"), 10) || 0;
 
 			if (targetId) {
+				this._setLastNonMapTarget({
+					type: "relationship",
+					id: String(id),
+					targetId: String(targetId),
+					relIdx,
+				});
 				managers.relationship?.showComparison(id, targetId, null, relIdx);
 			} else {
 				this.navigateToId(id, true);
@@ -871,6 +1037,10 @@ export class AppRouter {
 		}
 
 		managers.relationship?.restoreUI(false);
+
+		if (viewParam !== "map") {
+			this._setLastNonMapTarget({ type: "view", view: normalizeReturnView(viewParam) });
+		}
 
 		if (viewParam === "analytics") {
 			this._setUIVisibility("analytics");

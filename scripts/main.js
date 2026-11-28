@@ -255,11 +255,11 @@ class App {
 			}
 		});
 
-		// Делегування кнопки відкриття мапи
+		// Делегування кнопки відкриття / закриття мапи
 		document.addEventListener("click", (e) => {
 			if (e.target.closest(".js-open-map")) {
 				e.preventDefault();
-				this.navigateToId(this.currentProfileId || this.rootPersonId, false, "map");
+				this.router.toggleMap();
 			}
 		});
 

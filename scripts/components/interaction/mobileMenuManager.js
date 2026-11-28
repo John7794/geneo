@@ -238,7 +238,11 @@ export class MobileMenuManager {
 				document.getElementById("btn-analytics")?.click();
 				break;
 			case "map":
-				(document.getElementById("btn-map") || document.getElementById("btn-map-dock"))?.click();
+				if (window.app?.router?.toggleMap) {
+					window.app.router.toggleMap();
+				} else {
+					(document.getElementById("btn-map-dock") || document.getElementById("btn-map"))?.click();
+				}
 				break;
 			case "events":
 				document.getElementById("btn-events")?.click();

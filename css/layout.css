@@ -159,6 +159,11 @@
 	background-color: transparent !important;
 }
 
+.btn-icon.js-open-map.is-active {
+	background-color: var(--color-primary-light, rgba(59, 130, 246, 0.15));
+	color: var(--color-primary);
+}
+
 @media (max-width: 768px) {
 	#btn-view-toggle,
 	.js-view-toggle {
