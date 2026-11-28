@@ -189,6 +189,7 @@ export function getEffectiveStatusMap(allData, rootId = "1") {
 		return resolveStatus(s, c, false);
 	};
 
+	const STATUS_RANK = { confirmed: 1, indirect: 2, hypothetical: 3 };
 	const statusMap = new Map();
 	statusMap.set(strRoot, { status: "confirmed", weakest: null, weakestName: null });
 
@@ -222,7 +223,9 @@ export function getEffectiveStatusMap(allData, rootId = "1") {
 				}
 			}
 
-			if (!statusMap.has(pId)) {
+			const existing = statusMap.get(pId);
+			// При редукції (кілька гілок до одного пращура) перемагає вищий рівень підтвердження (1 > 2 > 3)
+			if (!existing || STATUS_RANK[pEff] < STATUS_RANK[existing.status]) {
 				statusMap.set(pId, { status: pEff, weakest: pWeakest, weakestName: pWeakestName });
 				queue.push(pId);
 			}

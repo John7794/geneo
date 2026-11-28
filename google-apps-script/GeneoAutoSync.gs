@@ -16,7 +16,13 @@
  *    - Створює наочний звіт у вкладці '_Audit_Geneo' з кольоровим підсвічуванням.
  * 4. 🆔 Автогенерація ID:
  *    - Присвоює унікальні послідовні ідентифікатори новим рядкам (I0001, F0001 тощо).
+ * 5. 📊 Автозаповнення статусів пращурів (1, 2, 3) з урахуванням редукції:
+ *    - При зміні колонки `status` у вкладці `basic` автоматично заповнює всіх предків (onEdit).
+ *    - У разі редукції роду (кілька гілок до спільного пращура) перемагає вищий рівень
+ *      достовірності (1 > 2 > 3).
  */
+
+var AUTO_STATUS_NOTE_PREFIX = '[auto]';
 
 /**
  * Додавання кастомного меню при відкритті Google Таблиці
@@ -24,12 +30,63 @@
 function onOpen() {
   var ui = SpreadsheetApp.getUi();
   ui.createMenu('🧬 Geneo')
+    .addItem('📊 Перерахувати статуси пращурів (1/2/3)', 'recalculateAncestorStatuses')
+    .addItem('🧹 Очистити автоматичні статуси', 'clearAutoAncestorStatuses')
+    .addSeparator()
     .addItem('🔄 Автооновлення зв\'язків (Families & Children)', 'syncGeneoFamiliesAndChildren')
     .addItem('🔍 Повний аудит дерева (Дублікати та помилки)', 'runFullTreeAudit')
     .addItem('🆔 Автогенерація відсутніх ID для нових рядків', 'generateMissingRowIds')
     .addSeparator()
     .addItem('ℹ️ Довідка та інструкція щодо структури Geneo', 'showGeneoHelp')
     .addToUi();
+}
+
+/**
+ * Автоматичний тригер при редагуванні колонки `status` на вкладці `basic`
+ */
+function onEdit(e) {
+  if (!e || !e.range) return;
+
+  var sheet = e.range.getSheet();
+  if (!sheet || String(sheet.getName() || '').trim().toLowerCase() !== 'basic') return;
+
+  var rowStart = e.range.getRow();
+  var numRows = e.range.getNumRows();
+  if (rowStart + numRows - 1 < 2) return;
+
+  var lastCol = sheet.getLastColumn();
+  if (lastCol < 1) return;
+
+  var headers = sheet.getRange(1, 1, 1, lastCol).getValues()[0];
+  var statusColIdx = findColumnIndex_(headers, ['status']);
+  if (statusColIdx === -1) return;
+
+  var statusColNum = statusColIdx + 1;
+  var colStart = e.range.getColumn();
+  var colEnd = colStart + e.range.getNumColumns() - 1;
+  if (statusColNum < colStart || statusColNum > colEnd) return;
+
+  // Якщо користувач вручну редагував клітинку статусу — знімаємо позначку [auto],
+  // щоб нове значення вважалося ручним (або порожнім, якщо значення видалено).
+  var firstDataRow = Math.max(2, rowStart);
+  var lastDataRow = rowStart + numRows - 1;
+  var editedCount = lastDataRow - firstDataRow + 1;
+  if (editedCount > 0) {
+    var editedStatusRange = sheet.getRange(firstDataRow, statusColNum, editedCount, 1);
+    var notes = editedStatusRange.getNotes();
+    var notesChanged = false;
+    for (var i = 0; i < notes.length; i++) {
+      if (String(notes[i][0] || '').indexOf(AUTO_STATUS_NOTE_PREFIX) === 0) {
+        notes[i][0] = '';
+        notesChanged = true;
+      }
+    }
+    if (notesChanged) {
+      editedStatusRange.setNotes(notes);
+    }
+  }
+
+  recalculateAncestorStatuses(true, e.source);
 }
 
 /**
@@ -457,6 +514,7 @@ function showGeneoHelp() {
     '<ul>' +
     '<li><strong>Внесення нових осіб:</strong> додавайте родича у вкладку <code>basic</code> (та <code>names</code>). Зазначте <code>father_id</code> та <code>mother_id</code>.</li>' +
     '<li><strong>Оновлення зв\'язків:</strong> натисніть <em>Geneo ➔ 🔄 Автооновлення зв\'язків</em> — скрипт сам створить сім\'ю в <code>families</code> та зв\'яже дитину в <code>familyChildren</code>.</li>' +
+    '<li><strong>Автостатуси пращурів:</strong> при заповненні колонки <code>status</code> (1, 2 або 3) на вкладці <code>basic</code> всі предки успадковують статус автоматично, а при редукції перемагає вищий рівень (1 &gt; 2 &gt; 3).</li>' +
     '<li><strong>Перевірка помилок:</strong> меню <em>Geneo ➔ 🔍 Повний аудит дерева</em> знайде всі дублікати, невідповідності віку батьків та хронологічні помилки.</li>' +
     '</ul>' +
     '<p style="font-size: 12px; color: #64748b;">Geneo System &bull; Bring Your Own Storage &bull; 2026</p>' +
@@ -525,4 +583,465 @@ function checkPotentialDuplicate(p1, p2) {
   }
 
   return { isMatch: false };
+}
+
+// ---------------- КАСКАДНЕ ЗАПОВНЕННЯ СТАТУСІВ ПРАЩУРІВ ----------------
+
+/**
+ * Повністю перераховує колонку `status` у вкладці `basic` для всіх пращурів:
+ * - Уздовж однієї гілки статус не може бути вищим за найслабшу ланку (max(нащадок, ручний_статус)).
+ * - При редукції (коли кілька гілок сходяться до одного пращура) перемагає найвища достовірність:
+ *   1 (підтверджено) > 2 (опосередковано) > 3 (гіпотетично).
+ */
+function recalculateAncestorStatuses(isSilent, spreadsheet) {
+  var ss = spreadsheet || SpreadsheetApp.getActiveSpreadsheet();
+  var basicSheet = ss.getSheetByName('basic');
+  if (!basicSheet) {
+    if (!isSilent) {
+      SpreadsheetApp.getUi().alert('Вкладку "basic" не знайдено.');
+    }
+    return;
+  }
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(8000)) return;
+
+  try {
+    var lastRow = basicSheet.getLastRow();
+    var lastCol = basicSheet.getLastColumn();
+    if (lastRow < 2 || lastCol < 1) return;
+
+    var basicValues = basicSheet.getRange(1, 1, lastRow, lastCol).getValues();
+    var headers = basicValues[0];
+    var idCol = findColumnIndex_(headers, ['person_id', 'id']);
+    var statusCol = findColumnIndex_(headers, ['status']);
+    if (idCol === -1 || statusCol === -1) {
+      if (!isSilent) {
+        SpreadsheetApp.getUi().alert('На вкладці "basic" не знайдено колонки "person_id" або "status".');
+      }
+      return;
+    }
+
+    var fatherCol = findColumnIndex_(headers, ['father_id', 'fatherId']);
+    var motherCol = findColumnIndex_(headers, ['mother_id', 'motherId']);
+    var numRows = lastRow - 1;
+    var statusRange = basicSheet.getRange(2, statusCol + 1, numRows, 1);
+    var statusNotes = statusRange.getNotes();
+
+    var basicIds = [];
+    var basicIdsMap = {};
+    var manualStatus = {};
+    var rowDirectParents = {};
+
+    for (var r = 1; r < basicValues.length; r++) {
+      var id = String(basicValues[r][idCol] || '').trim();
+      if (!id) continue;
+
+      if (!basicIdsMap[id]) {
+        basicIdsMap[id] = true;
+        basicIds.push(id);
+      }
+
+      var rawSt = normalizeStatusNum_(basicValues[r][statusCol]);
+      var note = String(statusNotes[r - 1][0] || '');
+      var isAuto = note.indexOf(AUTO_STATUS_NOTE_PREFIX) === 0;
+
+      if (rawSt !== null && !isAuto) {
+        // Якщо той самий ID раптом дублюється в рядках — лишаємо сильніший ручний статус
+        if (manualStatus[id] === undefined || rawSt < manualStatus[id]) {
+          manualStatus[id] = rawSt;
+        }
+      }
+
+      if (fatherCol !== -1 || motherCol !== -1) {
+        var fVal = fatherCol !== -1 ? String(basicValues[r][fatherCol] || '').trim() : '';
+        var mVal = motherCol !== -1 ? String(basicValues[r][motherCol] || '').trim() : '';
+        if (fVal || mVal) {
+          rowDirectParents[id] = [];
+          if (fVal) rowDirectParents[id].push(fVal);
+          if (mVal) rowDirectParents[id].push(mVal);
+        }
+      }
+    }
+
+    var graph = buildBioParentGraph_(ss, basicIds, basicIdsMap, rowDirectParents);
+    var calc = computeAncestorStatuses_(basicIds, manualStatus, graph.parentsOf, graph.childrenOf);
+
+    var outValues = [];
+    var outNotes = [];
+    var updatedCount = 0;
+    var reductionCount = 0;
+    var anyChanged = false;
+
+    for (var r2 = 1; r2 < basicValues.length; r2++) {
+      var pid = String(basicValues[r2][idCol] || '').trim();
+      var curVal = basicValues[r2][statusCol];
+      var curNorm = normalizeStatusNum_(curVal);
+      var curNote = String(statusNotes[r2 - 1][0] || '');
+      var wasAuto = curNote.indexOf(AUTO_STATUS_NOTE_PREFIX) === 0;
+
+      if (!pid) {
+        outValues.push([curVal]);
+        outNotes.push([curNote]);
+        continue;
+      }
+
+      var newSt = calc.computed[pid] !== undefined ? calc.computed[pid] : null;
+      var isManualCell = manualStatus[pid] !== undefined && !wasAuto;
+
+      if (isManualCell && newSt === manualStatus[pid]) {
+        outValues.push([curVal]);
+        outNotes.push([curNote]);
+        continue;
+      }
+
+      if (newSt === null) {
+        if (wasAuto) {
+          outValues.push(['']);
+          outNotes.push(['']);
+          if (curVal !== '' || curNote !== '') anyChanged = true;
+        } else {
+          outValues.push([curVal]);
+          outNotes.push([curNote]);
+        }
+        continue;
+      }
+
+      var newNote = buildAutoStatusNote_(pid, newSt, calc);
+      if (calc.weakSource[pid] && calc.bestSource[pid] && calc.weakSource[pid].st > newSt) {
+        reductionCount++;
+      }
+
+      outValues.push([newSt]);
+      outNotes.push([newNote]);
+
+      if (curNorm !== newSt) updatedCount++;
+      if (curVal !== newSt || curNote !== newNote) anyChanged = true;
+    }
+
+    if (anyChanged) {
+      statusRange.setValues(outValues);
+      statusRange.setNotes(outNotes);
+    }
+
+    if (!isSilent) {
+      ss.toast(
+        'Оновлено записів: ' + updatedCount + (reductionCount > 0 ? ' (редукцій на вищий рівень: ' + reductionCount + ')' : '') + '.',
+        'Статуси пращурів',
+        5
+      );
+    }
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Очищує лише автоматично заповнені клітинки колонки `status` (з позначкою [auto]),
+ * залишаючи всі ручні позначки користувача недоторканими.
+ */
+function clearAutoAncestorStatuses() {
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var basicSheet = ss.getSheetByName('basic');
+  if (!basicSheet) return;
+
+  var lastRow = basicSheet.getLastRow();
+  var lastCol = basicSheet.getLastColumn();
+  if (lastRow < 2 || lastCol < 1) return;
+
+  var headers = basicSheet.getRange(1, 1, 1, lastCol).getValues()[0];
+  var statusCol = findColumnIndex_(headers, ['status']);
+  if (statusCol === -1) return;
+
+  var numRows = lastRow - 1;
+  var statusRange = basicSheet.getRange(2, statusCol + 1, numRows, 1);
+  var values = statusRange.getValues();
+  var notes = statusRange.getNotes();
+  var cleared = 0;
+
+  for (var i = 0; i < numRows; i++) {
+    var note = String(notes[i][0] || '');
+    if (note.indexOf(AUTO_STATUS_NOTE_PREFIX) === 0) {
+      values[i][0] = '';
+      notes[i][0] = '';
+      cleared++;
+    }
+  }
+
+  if (cleared > 0) {
+    statusRange.setValues(values);
+    statusRange.setNotes(notes);
+  }
+
+  ss.toast('Очищено автоматичних статусів: ' + cleared + '.', 'Geneo', 4);
+}
+
+function findColumnIndex_(headers, candidates) {
+  for (var c = 0; c < candidates.length; c++) {
+    var target = String(candidates[c]).toLowerCase();
+    for (var i = 0; i < headers.length; i++) {
+      if (String(headers[i] || '').trim().toLowerCase() === target) {
+        return i;
+      }
+    }
+  }
+  return -1;
+}
+
+function normalizeStatusNum_(val) {
+  if (val === 1 || val === 2 || val === 3) return val;
+  var s = String(val === null || val === undefined ? '' : val).trim();
+  if (s === '1') return 1;
+  if (s === '2') return 2;
+  if (s === '3') return 3;
+  return null;
+}
+
+function doubleDecimalStr_(numStr) {
+  if (!/^\d+$/.test(numStr)) return null;
+  var carry = 0;
+  var out = '';
+  for (var i = numStr.length - 1; i >= 0; i--) {
+    var d = (numStr.charCodeAt(i) - 48) * 2 + carry;
+    out = String(d % 10) + out;
+    carry = Math.floor(d / 10);
+  }
+  if (carry > 0) out = String(carry) + out;
+  return out;
+}
+
+function addOneDecimalStr_(numStr) {
+  if (!/^\d+$/.test(numStr)) return null;
+  var carry = 1;
+  var out = '';
+  for (var i = numStr.length - 1; i >= 0; i--) {
+    var d = (numStr.charCodeAt(i) - 48) + carry;
+    out = String(d % 10) + out;
+    carry = Math.floor(d / 10);
+  }
+  if (carry > 0) out = String(carry) + out;
+  return out;
+}
+
+function buildBioParentGraph_(ss, basicIds, basicIdsMap, rowDirectParents) {
+  var parentsOf = {};
+  var childrenOf = {};
+  var parentsSeen = {};
+
+  function addLink(childId, parentId) {
+    if (!childId || !parentId || childId === parentId) return;
+    if (!basicIdsMap[childId] || !basicIdsMap[parentId]) return;
+    var key = childId + '|' + parentId;
+    if (parentsSeen[key]) return;
+    parentsSeen[key] = true;
+
+    if (!parentsOf[childId]) parentsOf[childId] = [];
+    parentsOf[childId].push(parentId);
+
+    if (!childrenOf[parentId]) childrenOf[parentId] = [];
+    childrenOf[parentId].push(childId);
+  }
+
+  // 1. Основне реляційне джерело: families + familyChildren (pedigree_type = birth або порожній)
+  var familiesSheet = ss.getSheetByName('families');
+  var fcSheet = ss.getSheetByName('familyChildren');
+  if (familiesSheet && fcSheet) {
+    var famValues = familiesSheet.getDataRange().getValues();
+    var fcValues = fcSheet.getDataRange().getValues();
+
+    if (famValues.length > 1 && fcValues.length > 1) {
+      var fHeaders = famValues[0];
+      var fIdCol = findColumnIndex_(fHeaders, ['family_id', 'id']);
+      var hIdCol = findColumnIndex_(fHeaders, ['husband_id', 'husbandId']);
+      var wIdCol = findColumnIndex_(fHeaders, ['wife_id', 'wifeId']);
+
+      var famMap = {};
+      if (fIdCol !== -1) {
+        for (var i = 1; i < famValues.length; i++) {
+          var fid = String(famValues[i][fIdCol] || '').trim();
+          if (!fid) continue;
+          famMap[fid] = {
+            h: hIdCol !== -1 ? String(famValues[i][hIdCol] || '').trim() : '',
+            w: wIdCol !== -1 ? String(famValues[i][wIdCol] || '').trim() : ''
+          };
+        }
+      }
+
+      var fcHeaders = fcValues[0];
+      var fcFamCol = findColumnIndex_(fcHeaders, ['family_id', 'familyId']);
+      var fcChildCol = findColumnIndex_(fcHeaders, ['child_id', 'childId']);
+      var fcTypeCol = findColumnIndex_(fcHeaders, ['pedigree_type', 'pedigreeType']);
+
+      if (fcFamCol !== -1 && fcChildCol !== -1) {
+        for (var j = 1; j < fcValues.length; j++) {
+          var pType = fcTypeCol !== -1 ? String(fcValues[j][fcTypeCol] || '').trim().toLowerCase() : '';
+          if (pType && pType !== 'birth' && pType !== 'bio') continue;
+
+          var cId = String(fcValues[j][fcChildCol] || '').trim();
+          var fRef = String(fcValues[j][fcFamCol] || '').trim();
+          var fam = famMap[fRef];
+          if (!cId || !fam) continue;
+
+          if (fam.h) addLink(cId, fam.h);
+          if (fam.w) addLink(cId, fam.w);
+        }
+      }
+    }
+  }
+
+  // 2. Резервне джерело: familyRoles (parents_bio) для рядків без зв'язків у familyChildren
+  var rolesSheet = ss.getSheetByName('familyRoles');
+  if (rolesSheet) {
+    var rValues = rolesSheet.getDataRange().getValues();
+    if (rValues.length > 1) {
+      var rHeaders = rValues[0];
+      var rPidCol = findColumnIndex_(rHeaders, ['person_id', 'id']);
+      var rBioCol = findColumnIndex_(rHeaders, ['parents_bio', 'parentsBio']);
+      if (rPidCol !== -1 && rBioCol !== -1) {
+        for (var k = 1; k < rValues.length; k++) {
+          var rCid = String(rValues[k][rPidCol] || '').trim();
+          if (!rCid || (parentsOf[rCid] && parentsOf[rCid].length > 0)) continue;
+          var bioRaw = String(rValues[k][rBioCol] || '').trim();
+          if (!bioRaw) continue;
+          var parts = bioRaw.split(/[;,\s]+/);
+          for (var p = 0; p < parts.length; p++) {
+            var parId = String(parts[p] || '').trim();
+            if (parId) addLink(rCid, parId);
+          }
+        }
+      }
+    }
+  }
+
+  // 3. Колонки father_id / mother_id у `basic` (якщо є) та Sosa 2*N / 2*N+1 для незв'язаних індексів
+  for (var idx = 0; idx < basicIds.length; idx++) {
+    var bId = basicIds[idx];
+    if (parentsOf[bId] && parentsOf[bId].length > 0) continue;
+
+    if (rowDirectParents[bId]) {
+      for (var d = 0; d < rowDirectParents[bId].length; d++) {
+        addLink(bId, rowDirectParents[bId][d]);
+      }
+      continue;
+    }
+
+    if (/^\d+$/.test(bId) && bId !== '0') {
+      var sosaFather = doubleDecimalStr_(bId);
+      var sosaMother = sosaFather ? addOneDecimalStr_(sosaFather) : null;
+      if (sosaFather && basicIdsMap[sosaFather]) addLink(bId, sosaFather);
+      if (sosaMother && basicIdsMap[sosaMother]) addLink(bId, sosaMother);
+    }
+  }
+
+  return { parentsOf: parentsOf, childrenOf: childrenOf };
+}
+
+function computeAncestorStatuses_(basicIds, manualStatus, parentsOf, childrenOf) {
+  var inDeg = {};
+  var queue = [];
+  var i;
+
+  for (i = 0; i < basicIds.length; i++) {
+    var id = basicIds[i];
+    var deg = childrenOf[id] ? childrenOf[id].length : 0;
+    inDeg[id] = deg;
+    if (deg === 0) queue.push(id);
+  }
+
+  var computed = {};
+  var fromChildrenBest = {};
+  var bestSource = {};
+  var weakSource = {};
+  var processedMap = {};
+
+  function resolveNode(u) {
+    var childSt = fromChildrenBest[u] !== undefined ? fromChildrenBest[u] : null;
+    var manSt = manualStatus[u] !== undefined ? manualStatus[u] : null;
+    var uSt = null;
+
+    if (childSt !== null && manSt !== null) {
+      uSt = Math.max(childSt, manSt);
+    } else if (childSt !== null) {
+      uSt = childSt;
+    } else if (manSt !== null) {
+      uSt = manSt;
+    }
+
+    if (uSt !== null) {
+      computed[u] = uSt;
+    }
+    return uSt;
+  }
+
+  function pushToParent(u, uSt, par) {
+    if (uSt === null) return;
+    // Джерелом гілки вважаємо першопричину (ручний статус u або успадковане джерело дитини u)
+    var srcId = manualStatus[u] !== undefined && (fromChildrenBest[u] === undefined || manualStatus[u] >= fromChildrenBest[u])
+      ? u
+      : (bestSource[u] ? bestSource[u].sourceId : u);
+
+    var prevBest = fromChildrenBest[par];
+    if (prevBest === undefined || uSt < prevBest) {
+      if (prevBest !== undefined && prevBest > uSt) {
+        weakSource[par] = bestSource[par] || { st: prevBest, sourceId: srcId };
+      }
+      fromChildrenBest[par] = uSt;
+      bestSource[par] = { st: uSt, sourceId: srcId };
+    } else if (uSt > prevBest) {
+      if (!weakSource[par] || uSt > weakSource[par].st) {
+        weakSource[par] = { st: uSt, sourceId: srcId };
+      }
+    }
+  }
+
+  var head = 0;
+  while (head < queue.length) {
+    var u = queue[head++];
+    processedMap[u] = true;
+    var uSt = resolveNode(u);
+    var pars = parentsOf[u] || [];
+
+    for (var j = 0; j < pars.length; j++) {
+      var par = pars[j];
+      pushToParent(u, uSt, par);
+      inDeg[par] = (inDeg[par] || 0) - 1;
+      if (inDeg[par] === 0) {
+        queue.push(par);
+      }
+    }
+  }
+
+  // Захисний прохід на випадок циклів у даних
+  if (queue.length < basicIds.length) {
+    for (var pass = 0; pass < 3; pass++) {
+      for (i = 0; i < basicIds.length; i++) {
+        var cid = basicIds[i];
+        if (processedMap[cid]) continue;
+        var cSt = resolveNode(cid);
+        var cpars = parentsOf[cid] || [];
+        for (var pIdx = 0; pIdx < cpars.length; pIdx++) {
+          pushToParent(cid, cSt, cpars[pIdx]);
+        }
+      }
+    }
+  }
+
+  return {
+    computed: computed,
+    bestSource: bestSource,
+    weakSource: weakSource
+  };
+}
+
+function buildAutoStatusNote_(pid, newSt, calc) {
+  var best = calc.bestSource[pid];
+  var weak = calc.weakSource[pid];
+
+  if (best && weak && weak.st > newSt) {
+    return AUTO_STATUS_NOTE_PREFIX + ' Редукція гілок: рівень ' + newSt + ' (від #' + best.sourceId + '), слабша гілка ' + weak.st + ' (від #' + weak.sourceId + ')';
+  }
+  if (best) {
+    return AUTO_STATUS_NOTE_PREFIX + ' Успадковано від #' + best.sourceId + ' (статус ' + newSt + ')';
+  }
+  return AUTO_STATUS_NOTE_PREFIX + ' Статус ' + newSt;
 }
