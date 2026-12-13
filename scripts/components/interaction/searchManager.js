@@ -136,7 +136,6 @@ export class SearchManager {
 			const cAltSur = COLUMNS.names?.altSurnames || "alt_surnames";
 			const cMSur = COLUMNS.names?.mSurname || "m_surname";
 			const cAltFirst = COLUMNS.names?.altFirstNames || "alt_first_names";
-			const cBap = COLUMNS.names?.baptismName || "baptism_name";
 
 			for (let i = 0; i < DB.names.length; i++) {
 				const n = DB.names[i];
@@ -147,7 +146,6 @@ export class SearchManager {
 					n[cAltSur],
 					n[cMSur],
 					n[cAltFirst],
-					n[cBap],
 				]
 					.filter(Boolean)
 					.join(" ");

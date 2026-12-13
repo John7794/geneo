@@ -61,7 +61,6 @@ export const COLUMNS = Object.freeze({
 		title: "title",
 		altFirstNames: "alt_first_names",
 		bSurname: "b_surname",
-		baptismName: "baptism_name",
 		bNobleNicknames: "b_noble_nicknames",
 		bOriginPlace: "b_origin_place",
 		bCoat: "b_coat_of_arms",

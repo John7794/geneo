@@ -176,7 +176,6 @@ export function convertGedcomToGeneo(parsedGedcom, existingDb = {}, options = {}
 		names.push({
 			person_id: personId,
 			title: nameObj.prefix || "",
-			baptism_name: "",
 			service_surname: "",
 			b_surname: nameObj.maidenSurname || "",
 			b_noble_nicknames: nameObj.nobleNickname || "",

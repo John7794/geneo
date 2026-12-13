@@ -133,7 +133,6 @@ export function renderNamesBlock(person) {
 
 	// 1. ПІДГОТОВКА ДАНИХ
 	const titleValRaw = n[R.title];
-	const baptismRaw = n[R.baptismName];
 	const altFirstRaw = n[R.altFirstNames];
 	const patronymicRaw = n[R.deJurePatronymic];
 
@@ -151,7 +150,7 @@ export function renderNamesBlock(person) {
 		marriageData.coats.length,
 	);
 
-	const hasNames = [baptismRaw, altFirstRaw, patronymicRaw].some((v) =>
+	const hasNames = [altFirstRaw, patronymicRaw].some((v) =>
 		v?.trim(),
 	);
 
@@ -185,12 +184,6 @@ export function renderNamesBlock(person) {
 			`<div class="${UI_CLASSES.blockDivider}"><span>${namesLabel}</span></div>`,
 		);
 
-		if (baptismRaw) {
-			const bapLabel = escapeHtml(
-				i18n.t("profile.baptismName") || "Хрестильне ім'я",
-			);
-			contentBuffer.push(makeInlineRow(bapLabel, renderTag(baptismRaw)));
-		}
 		if (altFirstRaw) {
 			const altLabel = escapeHtml(
 				i18n.t("profile.altNames") || "Варіанти імен",
