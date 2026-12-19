@@ -2186,7 +2186,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 58754,Незвойовський,Станіслав,,m,2,,,nezvoyovskyy_stanislav_58754
 58762,Корабевський,Готард,,m,2,,,korabevskyy_hotard_58762
 58763,Корабевська,Анна,,f,2,,,korabevska_anna_58763
-58764,Вельогловський,Андрій,Жеготович,m,2,,,velohlovskyy_andriy_zhehotovych_58764
+58764,Вельогловський,Андрій,Гнатович,m,2,,,velohlovskyy_andriy_hnatovych_58764
 58765,Вельогловська,Катерина,,f,2,,,velohlovska_kateryna_58765
 58766,Плеховський,Мартин,,m,2,,,plekhovskyy_martyn_58766
 58768,Йордан,Гермолай,Іванович,m,2,,,yordan_hermolay_ivanovych_58768
@@ -2340,11 +2340,11 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 117505,Стадницька,Анна,,f,2,,,stadnytska_anna_117505
 117506,Скарбек,Микола,Станіславович,m,2,,,skarbek_mykola_stanislavovych_117506
 117507,Скарбек,Сусанна,Станіславівна,f,2,,,skarbek_susanna_stanislavivna_117507
-117528,Вельогловський,Гнат,Миколайович,m,2,,,velohlovskyy_zhehota_mykolayovych_117528
+117528,Вельогловський,Гнат,Миколайович,m,2,,,velohlovskyy_hnat_mykolayovych_117528
 117529,Вельогловська,Анна,Іванівна,f,2,,,velohlovska_anna_ivanivna_117529
 117536,Йордан,Іван,Миколайович,m,2,,,yordan_ivan_mykolayovych_117536
 117537,Йордан,Дорота,,f,2,,,yordan_dorota_117537
-117696,Вельогловський,Микола,Жеготович,m,2,,,velohlovskyy_mykola_zhehotovych_117696
+117696,Вельогловський,Микола,Гнатович,m,2,,,velohlovskyy_mykola_hnatovych_117696
 117697,Вельогловська,Катерина,Іванівна,f,2,,,velohlovska_kateryna_ivanivna_117697
 117698,Єжовський,Станіслав,,m,2,,,yezhovskyy_stanislav_117698
 117699,Єжовська,Варвара,,f,2,,,yezhovska_varvara_117699
@@ -2451,7 +2451,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 235072,Йордан,Микола,Миколайович,m,2,,,yordan_mykola_mykolayovych_235072
 235073,Йордан,Ядвіга,Миколаївна,f,2,,,yordan_yadviha_mykolayivna_235073
 235075,Йордан,Софія,,f,2,,,yordan_sofiya_235075
-235392,Вельогловський,Жегота,,m,2,,,velohlovskyy_zhehota_235392
+235392,Вельогловський,Гнат,,m,2,,,velohlovskyy_hnat_235392
 235393,Вельогловська,Анна,,f,2,,,velohlovska_anna_235393
 235394,Лавшовський,Іван,Добеславович,m,2,,,lavshovskyy_ivan_dobeslavovych_235394
 235395,Лавшовська,Богумила,,f,2,,,lavshovska_bohumyla_235395
@@ -2623,7 +2623,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 962860032,Тенчинський,Андрій,,m,2,,,tenchynskyy_andriy_starzhovych_962860032
 964171776,,?,Климентович,m,,,,klymentovych_964171776
 1925720064,,?,Климентович,m,2,,,klymentovych_1925720064
-1928343552,,Климент,Аннович,m,,,,klyment_annovych_1928343552
+1928343552,,Климент,,m,,,,klyment_1928343552
 3851440128,,Климент,Святополкович,m,2,,,klyment_svyatopolkovych_3851440128
 3856687105,,Анна,,f,,,,anna_3856687105
 7702880256,,Святополк,Святоборович,m,2,,,svyatopolk_svyatoborovych_7702880256
