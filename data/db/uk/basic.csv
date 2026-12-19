@@ -62,7 +62,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 61,Рудницька,Ганна,Іванівна,f,1,,,rudnytska_hanna_ivanivna_61
 62,Татомир,Іван,Пантелеймонович,m,1,,,tatomyr_ivan_panteleymonovych_62
 63,Татомир,Марія,Василівна,f,1,,,tatomyr_mariya_vasylivna_63
-64,,Іларіон,Онисимович,m,1,,,ilarion_onysymovych_64
+64,,Іларіон,Онисійович,m,1,,,ilarion_onysymovych_64
 65,,Агафія,Матвіївна,f,1,,,ahafiya_matviyivna_65
 66,,Федір,Васильович,m,1,,,fedir_vasylovych_66
 67,,Степанида,Іванівна,f,1,,,stepanyda_ivanivna_67
@@ -124,7 +124,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 125,Татомир,Катерина,Іванівна,f,1,,,tatomyr_kateryna_ivanivna_125
 126,Ступницький,Василь,Гнатович,m,1,,,stupnytskyy_vasyl_hnatovych_126
 127,Ступницька,Ганна,Іванівна,f,1,,,stupnytska_hanna_ivanivna_127
-128,,Онисим,Назарович,m,1,,,onysym_nazarovych_128
+128,,Онисій,Назарович,m,1,,,onysym_nazarovych_128
 129,,Пелагія,Кирилівна,f,1,,,pelahiya_kyrylivna_129
 130,,Матвій,Григорович,m,1,,,matviy_hryhorovych_130
 131,,Наталія,Іванівна,f,1,,,nataliya_ivanivna_131
@@ -277,7 +277,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 287,,Неоніла,Єфремівна,f,1,,,neonila_yefremivna_287
 288,,Максим,Трифонович,m,2,,,maksym_tryfonovych_288
 289,,Ганна,Марківна,f,2,,,hanna_markivna_289
-290,,Ілля,Онисимович,m,2,,,illya_onysymovych_290
+290,,Ілля,Онисійович,m,2,,,illya_onysymovych_290
 291,,Марфа,Савівна,f,2,,,marfa_savivna_291
 292,,Євсій,Мартинович,m,2,,,yevsiy_martynovych_292
 293,,Євдокія,Антипівна,f,2,,,yevdokiya_antypivna_293
@@ -312,7 +312,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 324,,Влас,Сергійович,m,1,,,vlas_serhiyovych_324
 325,,Катерина,Іванівна,f,1,,,kateryna_ivanivna_325
 326,,Іван,Трохимович,m,1,,,ivan_trokhymovych_326
-327,,Варвара,Маковіївна,f,1,,,varvara_makoviyivna_327
+327,,Варвара,Мокіївна,f,1,,,varvara_makoviyivna_327
 328,,Денис,Матвійович,m,1,,,denys_matviyovych_328
 329,,Євдокія,Микитівна,f,1,,,yevdokiya_mykytivna_329
 330,Пігусов,Федір,Іванович,m,1,,,pihusov_fedir_ivanovych_330
@@ -348,7 +348,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 370,,Опанас,Дмитрович,m,1,,,opanas_dmytrovych_370
 371,,Параскева,Сидорівна,f,1,,,paraskeva_sydorivna_371
 372,,Федір,Іванович,m,1,,,fedir_ivanovych_372
-373,,Євдокія,Маковіївна,f,1,,,yevdokiya_makoviyivna_373
+373,,Євдокія,Мокіївна,f,1,,,yevdokiya_makoviyivna_373
 374,,Улян,Агафонович,m,1,,,ulyan_ahafonovych_374
 375,,Дарія,Климентівна,f,1,,,dariya_klymentivna_375
 376,,Меркурій,Леонтійович,m,1,,,merkuriy_leontiyovych_376
@@ -527,7 +527,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 600,,Вікул,Данилович,m,2,,,vikul_danylovych_600
 601,,Параскева,Яківна,f,2,,,paraskeva_yakivna_601
 602,,Мефодій,Каленикович,m,2,,,mefodiy_kalenykovych_602
-603,,Євдокія,,f,2,,,yevdokiya_603
+603,,Євдокія,Яківна,f,2,,,yevdokiya_603
 604,,Андрій,Гаврилович,m,2,,,andriy_havrylovych_604
 605,,Анастасія,Михайлівна,f,2,,,anastasiya_mykhaylivna_605
 606,,Тимофій,Власович,m,2,,,tymofiy_vlasovych_606
@@ -567,7 +567,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 652,,Трохим,Якович,m,1,,,trokhym_yakovych_652
 653,,Килина,Тимофіївна,f,1,,,kylyna_tymofiyivna_653
 654,,Мокій,Григорович,m,1,,,mokiy_hryhorovych_654
-655,,Агрипина,Онисимівна,f,1,,,ahrypyna_onysymivna_655
+655,,Агрипина,Онисійовна,f,1,,,ahrypyna_onysymivna_655
 656,,Матвій,Семенович,m,1,,,matviy_semenovych_656
 657,,Євфимія,Ісааківна,f,1,,,yevfymiya_isaakivna_657
 658,,Микита,Олексійович,m,1,,,mykyta_oleksiyovych_658
@@ -882,7 +882,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 1198,,Євдоким,,m,2,,,yevdokym_1198
 1200,,Данило,,m,2,,,danylo_1200
 1202,,Яків,,m,2,,,yakiv_1202
-1204,,Каленик,Онисимович,m,2,,,kalenyk_onysymovych_1204
+1204,,Каленик,Онисійович,m,2,,,kalenyk_onysymovych_1204
 1206,,Яків,,m,2,,,yakiv_1206
 1208,,Гаврило,Федорович,m,2,,,havrylo_fedorovych_1208
 1210,,Михайло,,m,2,,,mykhaylo_1210
@@ -928,7 +928,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 1306,,Тимофій,Микитович,m,1,,,tymofiy_mykytovych_1306
 1307,,Дарія,Микитівна,f,1,,,dariya_mykytivna_1307
 1308,,Григорій,Семенович,m,1,,,hryhoriy_semenovych_1308
-1310,Кляпишев,Онисій,Матвійович,m,1,,,klyapyshev_onysiy_matviyovych_1310
+1310,Кляпишев,Онисім,Матвійович,m,1,,,klyapyshev_onysiy_matviyovych_1310
 1311,Кляпишева,Онисія,Федорівна,f,1,,,klyapysheva_onysiya_fedorivna_1311
 1312,,Семен,,m,1,,,semen_1312
 1314,,Ісаак,,m,1,,,isaak_1314
@@ -1053,7 +1053,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 1566,,Василь,,m,1,,,vasyl_1566
 1568,,Антип,,m,1,,,antyp_1568
 1570,,Євдоким,,m,1,,,yevdokym_1570
-1584,,Степан,,m,2,,,stepan_1584
+1584,,Степан,Леонтійович,m,2,,,stepan_1584
 1585,,Уляна,Григорівна,f,2,,,ulyana_hryhorivna_1585
 1586,,Іван,,m,2,,,ivan_1586
 1592,,Тарас,Васильович,m,2,,,taras_vasylovych_1592
@@ -1271,7 +1271,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 2362,,Федір,,m,2,,,fedir_2362
 2384,,Іван,,m,2,,,ivan_2384
 2392,,Кирило,,m,2,,,kyrylo_2392
-2408,,Онисим,,m,2,,,onysym_2408
+2408,,Онисій,,m,2,,,onysym_2408
 2416,,Федір,,m,2,,,fedir_2416
 2426,,Яким,,m,2,,,yakym_2426
 2448,,Іван,,m,2,,,ivan_2448
@@ -1289,7 +1289,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 2596,,Лук'ян,Тимофійович,m,1,,,lukyan_tymofiyovych_2596
 2598,,Огій,,m,1,,,ohiy_2598
 2604,,Яків,,m,1,,,yakiv_2604
-2606,,Микита,,m,1,,,mykyta_2606
+2606,,Микита,Тимофійович,m,1,,,mykyta_2606
 2608,,Кирило,Тимофійович,m,1,,,kyrylo_tymofiyovych_2608
 2610,,Роман,,m,1,,,roman_2610
 2612,,Микита,Федорович,m,1,,,mykyta_fedorovych_2612
@@ -1348,7 +1348,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 2976,,Федір,,m,1,,,fedir_2976
 2978,,Павло,,m,1,,,pavlo_2978
 2980,,Юлій,,m,1,,,yuliy_2980
-2982,,Григорій,,m,1,,,hryhoriy_2982
+2982,,Григорій,Іванович,m,1,,,hryhoriy_2982
 2984,,Степан,Іванович,m,1,,,stepan_ivanovych_2984
 2988,,Василь,,m,1,,,vasyl_2988
 2990,,Кіндрат,,m,1,,,kindrat_2990
@@ -1831,7 +1831,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 14689,Стадницька,Дорота,Яківна,f,2,,,stadnytska_dorota_yakivna_14689
 14690,Гостинський,Станіслав,Феліксович,m,2,,,hostynskyy_stanislav_feliksovych_14690
 14691,Гостинська,Дорота,Миколаївна,f,2,,,hostynska_dorota_mykolayivna_14691
-14692,Йордан,Лаврентій Спицимир Рогаціан,Спитекович,m,2,,,yordan_lavrentiy_spytsymyr_rohatsian_spytekovych_14692
+14692,Йордан,Лаврентій Спицимир Рогаціан,Спицимирович,m,2,,,yordan_lavrentiy_spytsymyr_rohatsian_spytekovych_14692
 14693,Йордан,Анна,Войцехівна,f,2,,,yordan_anna_voytsekhivna_14693
 14712,Вельогловський,Іван,Миколайович,m,2,,,velohlovskyy_ivan_mykolayovych_14712
 14713,Вельогловська,Софія,Миколаївна,f,2,,,velohlovska_sofiya_mykolayivna_14713
@@ -1929,7 +1929,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 15564,Кульчицький,Олександр,Климентович,m,2,,,kulchytskyy_oleksandr_klymentovych_15564
 15565,Кульчицька,Ганна,Яцентіївна,f,2,,,kulchytska_hanna_yatsentiyivna_15565
 15566,Кульчицький,Федір,Васильович,m,2,,,kulchytskyy_fedir_vasylovych_15566
-15567,Кульчицька,Ганна,Олексіївна,f,2,,,kulchytska_hanna_oleksiyivna_15567
+15567,Кульчицька,Ганна,Олександрівна,f,2,,,kulchytska_hanna_oleksiyivna_15567
 15584,Копистинський,Лазар,Олександрович,m,2,,,kopystynskyy_lazar_oleksandrovych_15584
 15585,Копистинська,Марія,Григорівна,f,2,,,kopystynska_mariya_hryhorivna_15585
 15586,Розвадовський,Себастіан,,m,2,,,rozvadovskyy_sebastian_15586
@@ -2135,7 +2135,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 31625,Криницька,Регіна,,f,2,,,krynytska_rehina_31625
 31626,Криницький,Іван,Єронімович,m,2,,,krynytskyy_ivan_yeronimovych_31626
 31627,Криницька,Катерина,Павлівна,f,2,,,krynytska_kateryna_pavlivna_31627
-31856,Кропивницький,Андрій,Юрійович,m,2,,,kropyvnytskyy_andriy_yuriyovych_31856
+31856,Кропивницький,Андрій,Георгійович,m,2,,,kropyvnytskyy_andriy_yuriyovych_31856
 32012,Краснянський,Семен,Дмитрович,m,2,,,krasnyanskyy_semen_dmytrovych_32012
 32160,Новосельський,Іван,Назарович,m,1,,,novoselskyy_ivan_nazarovych_32160
 32161,Новосельська,Ганна,Семенівна,f,1,,,novoselska_hanna_semenivna_32161
@@ -2190,7 +2190,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 58765,Вельогловська,Катерина,,f,2,,,velohlovska_kateryna_58765
 58766,Плеховський,Мартин,,m,2,,,plekhovskyy_martyn_58766
 58768,Йордан,Гермолай,Іванович,m,2,,,yordan_hermolay_ivanovych_58768
-58769,Йордан,Катерина,,f,2,,,yordan_kateryna_58769
+58769,Йордан,Катерина,Гнатівна,f,2,,,yordan_kateryna_58769
 58770,Рокош,Микола,,m,2,,,rokosh_mykola_58770
 58772,Сопеговський,Мартин,,m,2,,,sopehovskyy_martyn_58772
 58773,Сопеговська,Анна,,f,2,,,sopehovska_anna_58773
@@ -2198,7 +2198,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 58848,Вельогловський,Іван,Миколайович,m,2,,,velohlovskyy_ivan_mykolayovych_58848
 58849,Вельогловська,Варвара,Станіславівна,f,2,,,velohlovska_varvara_stanislavivna_58849
 58852,Йордан-Стойовський,Христофор Лаврентій,Іванович,m,2,,,yordan_stoyovskyy_khrystofor_lavrentiy_ivanovych_58852
-58853,Йордан-Стойовська,Анна,,f,2,,,yordan_stoyovska_anna_58853
+58853,Йордан-Стойовська,Анна,Іванівна,f,2,,,yordan_stoyovska_anna_58853
 60416,Кульчицький,Григорій,,m,2,,,kulchytskyy_hryhoriy_60416
 60420,Кульчицький,Михайло,,m,2,,,kulchytskyy_mykhaylo_60420
 60448,Баранецький,?,,m,2,,,baranetskyy_60448
@@ -2340,7 +2340,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 117505,Стадницька,Анна,,f,2,,,stadnytska_anna_117505
 117506,Скарбек,Микола,Станіславович,m,2,,,skarbek_mykola_stanislavovych_117506
 117507,Скарбек,Сусанна,Станіславівна,f,2,,,skarbek_susanna_stanislavivna_117507
-117528,Вельогловський,Жегота,Миколайович,m,2,,,velohlovskyy_zhehota_mykolayovych_117528
+117528,Вельогловський,Гнат,Миколайович,m,2,,,velohlovskyy_zhehota_mykolayovych_117528
 117529,Вельогловська,Анна,Іванівна,f,2,,,velohlovska_anna_ivanivna_117529
 117536,Йордан,Іван,Миколайович,m,2,,,yordan_ivan_mykolayovych_117536
 117537,Йордан,Дорота,,f,2,,,yordan_dorota_117537
@@ -2379,7 +2379,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 122970,Балицький,Павло,,m,1,,,balytskyy_pavlo_122970
 122980,Луцький,Станіслав,,m,1,,,lutskyy_stanislav_122980
 123156,Блажівський,Іван,Климентович,m,2,,,blazhivskyy_ivan_klymentovych_123156
-123157,Блажівська,Ганна,Юріївна,f,2,,,blazhivska_hanna_yuriyivna_123157
+123157,Блажівська,Ганна,Георгіївна,f,2,,,blazhivska_hanna_yuriyivna_123157
 123682,Радиловський,Давид,Михайлович,m,1,,,radylovskyy_davyd_mykhaylovych_123682
 123683,Радиловська,Ганна,,f,1,,,radylovska_hanna_123683
 123684,Літинський,Михайло,Климентович,m,1,,,litynskyy_mykhaylo_klymentovych_123684
@@ -2444,7 +2444,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 235012,Скарбек,Станіслав,Збігнєвич,m,2,,,skarbek_stanislav_zbihnyevych_235012
 235014,Скавінський,Станіслав,,m,2,,,skavinskyy_stanislav_235014
 235015,Скавінська,Ядвіга,Іванівна,f,2,,,skavinska_yadviha_ivanivna_235015
-235056,Вельогловський,Микола,,m,2,,,velohlovskyy_mykola_235056
+235056,Вельогловський,Микола,Гнатович,m,2,,,velohlovskyy_mykola_235056
 235057,Вельогловська,Єлизавета,Андріївна,f,2,,,velohlovska_yelyzaveta_andriyivna_235057
 235058,Войтицький,Іван,,m,2,,,voytytskyy_ivan_235058
 235059,Спровська,Анна,,f,2,,,sprovska_anna_235059
@@ -2495,10 +2495,10 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 259520,Бачинський,?,,m,2,,,bachynskyy_259520
 260608,Хлопецький,Станіслав,,m,1,,,khlopetskyy_stanislav_260608
 260612,Радиловський,Костянтин,,m,1,,,radylovskyy_kostyantyn_260612
-260613,Радиловська,?,,f,1,,,radylovska_260613
+260613,Радиловська,?,Іванівна,f,1,,,radylovska_260613
 260704,Комарницький,Олександр,Федорович,m,1,,,komarnytskyy_oleksandr_fedorovych_260704
 261954,Гостиславський,Іван,,m,2,,,hostyslavskyy_ivan_261954
-261955,Гостиславська,Ганна,Рашківна,f,2,,,hostyslavska_hanna_rashkivna_261955
+261955,Гостиславська,Ганна,Михайлівна,f,2,,,hostyslavska_hanna_rashkivna_261955
 261956,Пацлавський,Яцентій,Семенович,m,2,,,patslavskyy_yatsentiy_semenovych_261956
 261957,Пацлавська,Марія,Іванівна,f,2,,,patslavska_mariya_ivanivna_261957
 262016,Пацлавський,Іван,,m,2,,,patslavskyy_ivan_262016
@@ -2513,7 +2513,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 470030,,Іван,Андрійович,m,2,,,ivan_andriyovych_470030
 470114,,Андрій,Миколайович,m,2,,,andriy_mykolayovych_470114
 470115,,Катерина,Климентівна,f,2,,,kateryna_klymentivna_470115
-470144,Йордан,Микола,,m,2,,,yordan_mykola_470144
+470144,Йордан,Микола,Іванович,m,2,,,yordan_mykola_470144
 470145,Йордан,Єлизавета,,f,2,,,yordan_yelyzaveta_470145
 470146,Лянцкоронський,Микола,Збігнєвич,m,2,,,lyantskoronskyy_mykola_zbihnyevych_470146
 470147,Лянцкоронська,Феліція,,f,2,,,lyantskoronska_felitsiya_470147
@@ -2522,7 +2522,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 470817,Йордан,Євфимія,Климентівна,f,2,,,yordan_yevfymiya_klymentivna_470817
 470818,Орачевський,Станіслав,,m,2,,,orachevskyy_stanislav_470818
 470819,Орачевська,Варвара,Святославівна,f,2,,,orachevska_varvara_svyatoslavivna_470819
-488100,Бухівський,Станіслав,,m,1,,,bukhivskyy_stanislav_488100
+488100,Бухівський,Станіслав,Васильович,m,1,,,bukhivskyy_stanislav_488100
 488344,Комарницький,Федір,,m,1,,,komarnytskyy_fedir_488344
 489640,Криницький,Григорій,Олександрович,m,2,,,krynytskyy_hryhoriy_oleksandrovych_489640
 489641,Криницька,Анастасія,,f,2,,,krynytska_anastasiya_489641
@@ -2549,8 +2549,8 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 937984,Журовський,Іван,Петрович,m,2,,,zhurovskyy_ivan_petrovych_937984
 940060,,Андрій,Маркович,m,2,,,andriy_markovych_940060
 940228,,Микола,,m,2,,,mykola_940228
-940230,,Климент,,m,2,,,klyment_940230
-940231,,Петронела,,f,2,,,petronela_940231
+940230,,Климент,Добеславович,m,2,,,klyment_940230
+940231,,Петронела,Миколаївна,f,2,,,petronela_940231
 940292,Лянцкоронський,Збігнєв,Пшедборович,m,2,,,lyantskoronskyy_zbihnyev_pshedborovych_940292
 940293,Лянцкоронська,Анна,Андріївна,f,2,,,lyantskoronska_anna_andriyivna_940293
 941632,Йордан,Іван,Іванович,m,2,,,yordan_ivan_ivanovych_941632
@@ -2571,9 +2571,9 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 1880584,Лянцкоронський,Пшедбор,,m,2,,,lyantskoronskyy_pshedbor_1880584
 1880586,Тенчинський,Андрій,Іванович,m,2,,,tenchynskyy_andriy_ivanovych_1880586
 1880587,Тенчинська,Анна,Дмитрівна,f,2,,,tenchynska_anna_dmytrivna_1880587
-1880600,,Добеслав,Маркович,m,,,,dobeslav_markovych_1880600
-1880602,,Микола,Гнівомирович,m,,,,mykola_hnivomyrovych_1880602
-1880603,,Катерина,,f,,,,kateryna_1880603
+1880460,,Добеслав,Маркович,m,,,,dobeslav_markovych_1880600
+1880462,,Микола,Гнівомирович,m,,,,mykola_hnivomyrovych_1880602
+1880463,,Катерина,,f,,,,kateryna_1880603
 1883264,Йордан,Іван,Вільгельмович,m,2,,,yordan_ivan_vilhelmovych_1883264
 1883268,Лапановський,Збігнєв,,m,2,,,lapanovskyy_zbihnyev_1883268
 1883276,Літвош-Казановський,Домінік,,m,2,,,litvosh_kazanovskyy_dominik_1883276
@@ -2588,7 +2588,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 3761175,Горайська,Беата,Андріївна,f,2,,,horayska_beata_andriyivna_3761175
 3761200,,Марк,Авраамович,m,,,,mark_avraamovych_3761200
 3761204,,Гнівомир,,m,,,,hnivomyr_3761204
-3766205,,Єлизавета,,f,,,,yelyzaveta_3766205
+3761205,,Єлизавета,,f,,,,yelyzaveta_3766205
 3766528,Йордан,Вільгельм,Вільгельмович,m,2,,,yordan_vilhelm_vilhelmovych_3766528
 3766529,Йордан,Ельжбета,,f,2,,,yordan_elzhbeta_3766529
 7503872,Журовський,Спицимир,Якович,m,2,,,zhurovskyy_spytsymyr_yakovych_7503872
@@ -2615,12 +2615,12 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 60178752,Тенчинський,Навой,Андрійович,m,2,,,tenchynskyy_navoy_andriyovych_60178752
 60179200,Грифіта,Святослав,Климентович,m,,,,hryfita_svyatoslav_klymentovych_60179200
 120357504,Тенчинський,Андрій,Смілович,m,2,,,tenchynskyy_andriy_smilovych_120357504
-120358400,,Климент,,m,,,,klyment_120358400
+120358400,,Климент,Маркович,m,,,,klyment_120358400
 240715008,Тенчинський,Сміл,Сецехович,m,2,,,tenchynskyy_smil_setsekhovych_240715008
-241042944,,Марк,Іванович,m,,,,mark_ivanovych_241042944
+240716800,,Марк,Іванович,m,,,,mark_ivanovych_241042944
 481430016,Тенчинський,Сецех,Андрійович,m,2,,,tenchynskyy_setsekh_andriyovych_481430016
 482085888,,Іван,?,m,,,,ivan_482085888
-962860032,Тенчинський,Андрій,Старжович,m,2,,,tenchynskyy_andriy_starzhovych_962860032
+962860032,Тенчинський,Андрій,,m,2,,,tenchynskyy_andriy_starzhovych_962860032
 964171776,,?,Климентович,m,,,,klymentovych_964171776
 1925720064,,?,Климентович,m,2,,,klymentovych_1925720064
 1928343552,,Климент,Аннович,m,,,,klyment_annovych_1928343552
