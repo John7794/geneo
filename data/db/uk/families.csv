@@ -1,6 +1,6 @@
 family_id,husband_id,wife_id,marriage_id,union_status,m_number,source
 FAM_2_3,2,3,M_2_3_1,1,1,marriage
-FAM_4_5,4,5,M_4_2,2,1,marriage
+FAM_4_5,4,5,M_4_2,2,2,marriage
 FAM_6_7,6,7,M_6_2,1,1,marriage
 FAM_8_9,8,9,M_8,official,1,marriage
 FAM_10_11,10,11,M_10,official,1,marriage
@@ -492,7 +492,6 @@ FAM_1936_1937,1936,1937,M_1936,official,1,marriage
 FAM_1938_1939,1938,1939,M_1938,official,1,marriage
 FAM_1944_1945,1944,1945,M_1944,official,1,marriage
 FAM_1948_1949,1948,1949,M_1948,official,1,marriage
-FAM_8178_1949,8178,1949,M_1949_2,official,2,marriage
 FAM_1954_1955,1954,1955,M_1954,official,1,marriage
 FAM_1956_1957,1956,1957,M_1956,official,1,marriage
 FAM_1972_1973,1972,1973,M_1972,official,1,marriage
@@ -545,7 +544,6 @@ FAM_3812_3813,3812,3813,M_3812,official,1,marriage
 FAM_3814_3815,3814,3815,M_3814,official,1,marriage
 FAM_3816_3817,3816,3817,M_3816,official,1,marriage
 FAM_3824_3825,3824,3825,M_3824,official,1,marriage
-FAM_7698_3825,7698,3825,M_3825_2,official,2,marriage
 FAM_3828_3829,3828,3829,M_3828,official,1,marriage
 FAM_3832_3833,3832,3833,M_3832,official,1,marriage
 FAM_3840_3841,3840,3841,M_3840,official,1,marriage
@@ -587,7 +585,7 @@ FAM_4054_4055,4054,4055,M_4054,official,1,marriage
 FAM_4056_4057,4056,4057,M_4056_4057,official,1,marriage
 FAM_4072_4073,4072,4073,M_4072,official,1,marriage
 FAM_4080_4081,4080,4081,M_4080,official,1,marriage
-FAM_4088_4089,4088,4089,M_4088_4089,official,1,marriage
+FAM_3870_4089,3870,4089,M_4088_4089,official,1,marriage
 FAM_4092_4093,4092,4093,M_4092,official,1,marriage
 FAM_4094_4095,4094,4095,M_4094,official,1,marriage
 FAM_6708_6709,6708,6709,M_6708,official,1,marriage
@@ -653,7 +651,6 @@ FAM_8108_8109,8108,8109,M_8108,official,1,marriage
 FAM_8110_8111,8110,8111,M_8110,official,1,marriage
 FAM_8144_8145,8144,8145,M_8144,official,1,marriage
 FAM_8146_8147,8146,8147,M_8146_8147,official,1,marriage
-FAM_8176_8177,8176,8177,M_8176_8177,official,1,marriage
 FAM_8184_8185,8184,8185,M_8184,official,1,marriage
 FAM_8186_8187,8186,8187,M_8186,official,1,marriage
 FAM_8188_8189,8188,8189,M_8188,official,1,marriage
@@ -663,7 +660,6 @@ FAM_14570_14571,14570,14571,M_14570,official,1,marriage
 FAM_14576_14577,14576,14577,M_14576,official,1,marriage
 FAM_14584_14585,14584,14585,M_14584,official,1,marriage
 FAM_14588_14589,14588,14589,M_14588,official,1,marriage
-FAM_14590_14591,14590,14591,M_14590,official,1,marriage
 FAM_14656_14657,14656,14657,M_14656_14657,official,1,marriage
 FAM_14660_14661,14660,14661,M_14660_14661,official,1,marriage
 FAM_14664_14665,14664,14665,M_14664_14665,official,1,marriage
@@ -695,7 +691,6 @@ FAM_15370_15371,15370,15371,M_15370,official,1,marriage
 FAM_15372_15373,15372,15373,M_15372,official,1,marriage
 FAM_15392_15393,15392,15393,M_15392,official,1,marriage
 FAM_15394_15395,15394,15395,M_15394_3,official,3,marriage
-FAM_15410_15411,15410,15411,M_15410,official,1,marriage
 FAM_15412_15413,15412,15413,M_15412,official,1,marriage
 FAM_15444_15445,15444,15445,M_15444,official,1,marriage
 FAM_15448_15449,15448,15449,M_15448,official,1,marriage
@@ -726,7 +721,6 @@ FAM_16128_16129,16128,16129,M_16128,official,1,marriage
 FAM_16144_16145,16144,16145,M_16144,official,1,marriage
 FAM_16148_16149,16148,16149,M_16148,official,1,marriage
 FAM_16294_16295,16294,16295,M_16294_16295,official,1,marriage
-FAM_16352_16353,16352,16353,M_16352_16353,official,1,marriage
 FAM_16368_16369,16368,16369,M_16368,official,1,marriage
 FAM_16372_16373,16372,16373,M_16372,official,1,marriage
 FAM_16376_16377,16376,16377,M_16376,official,1,marriage
@@ -736,7 +730,6 @@ FAM_29136_29137,29136,29137,M_29136,official,1,marriage
 FAM_29154_29155,29154,29155,M_29154,official,1,marriage
 FAM_29168_29169,29168,29169,M_29168,official,1,marriage
 FAM_29178_29179,29178,29179,M_29178,official,1,marriage
-FAM_29180_29181,29180,29181,M_29180,official,1,marriage
 FAM_29312_29313,29312,29313,M_29312_29313,official,1,marriage
 FAM_29320_29321,29320,29321,M_29320_29321,official,1,marriage
 FAM_29328_29329,29328,29329,M_29328_29329,official,1,marriage
@@ -768,7 +761,6 @@ FAM_30736_30737,30736,30737,M_30736,official,1,marriage
 FAM_30740_30741,30740,30741,M_30740,official,1,marriage
 FAM_30744_30745,30744,30745,M_30744,official,1,marriage
 FAM_30784_30785,30784,30785,M_30784,official,1,marriage
-FAM_30788_30789,30788,30789,M_30788_2,official,2,marriage
 FAM_30824_30825,30824,30825,M_30824,official,1,marriage
 FAM_30826_30827,30826,30827,M_30826,official,1,marriage
 FAM_30920_30921,30920,30921,M_30920,official,1,marriage
@@ -791,7 +783,6 @@ FAM_32440_32441,32440,32441,M_32440,official,1,marriage
 FAM_32576_32577,32576,32577,M_32576_32577,official,1,marriage
 FAM_32588_32589,32588,32589,M_32588_32589,official,1,marriage
 FAM_32590_32591,32590,32591,M_32590_32591,official,1,marriage
-FAM_32704_32705,32704,32705,M_32704_32705,official,1,marriage
 FAM_32736_32737,32736,32737,M_32736,official,1,marriage
 FAM_32744_32745,32744,32745,M_32744,official,1,marriage
 FAM_32752_32753,32752,32753,M_32752,official,1,marriage
@@ -817,7 +808,6 @@ FAM_61042_61043,61042,61043,M_61042,official,1,marriage
 FAM_61204_61205,61204,61205,M_61204,official,1,marriage
 FAM_61272_61273,61272,61273,M_61272,official,1,marriage
 FAM_61312_61313,61312,61313,M_61312,official,1,marriage
-FAM_61314_61315,61314,61315,M_61314,official,1,marriage
 FAM_61316_61317,61316,61317,M_61316,official,1,marriage
 FAM_61464_61465,61464,61465,M_61464,official,1,marriage
 FAM_61466_61467,61466,61467,M_61466,official,1,marriage
@@ -825,7 +815,6 @@ FAM_61480_61481,61480,61481,M_61480,official,1,marriage
 FAM_61484_61485,61484,61485,M_61484,official,1,marriage
 FAM_61490_61491,61490,61491,M_61490,official,1,marriage
 FAM_61568_61569,61568,61569,M_61568,official,1,marriage
-FAM_61578_61579,61578,61579,M_61578,official,1,marriage
 FAM_61840_61841,61840,61841,M_61840,official,1,marriage
 FAM_61842_61843,61842,61843,M_61842,official,1,marriage
 FAM_61888_61889,61888,61889,M_61888,official,1,marriage
@@ -847,7 +836,6 @@ FAM_130304_64513,130304,64513,M_64513_1,official,1,marriage
 FAM_64592_64593,64592,64593,M_64592,official,1,marriage
 FAM_65152_65153,65152,65153,M_65152_65153,official,1,marriage
 FAM_65176_65177,65176,65177,M_65176_65177,official,1,marriage
-FAM_65408_65409,65408,65409,M_65408_65409,official,1,marriage
 FAM_65472_65473,65472,65473,M_65472_2,official,2,marriage
 FAM_65488_65489,65488,65489,M_65488,official,1,marriage
 FAM_65504_65505,65504,65505,M_65504,official,1,marriage
@@ -868,7 +856,6 @@ FAM_122376_122377,122376,122377,M_122376,official,1,marriage
 FAM_122546_122547,122546,122547,M_122546,official,1,marriage
 FAM_122934_122935,122934,122935,M_122934,official,1,marriage
 FAM_122962_122963,122962,122963,M_122962,official,1,marriage
-FAM_123156_123157,123156,123157,M_123156,official,1,marriage
 FAM_123682_123683,123682,123683,M_123682,official,1,marriage
 FAM_123684_123685,123684,123685,M_123684,official,1,marriage
 FAM_123686_123687,123686,123687,M_123686,official,1,marriage
@@ -924,7 +911,7 @@ FAM_941634_941635,941634,941635,M_941634_941635,official,1,marriage
 FAM_941638_941639,941638,941639,M_941638_941639,official,1,marriage
 FAM_1047824_1047825,1047824,1047825,M_1047824,official,1,marriage
 FAM_1880586_1880587,1880586,1880587,M_1880586_1880587,official,1,marriage
-FAM_1880602_1880603,1880602,1880603,M_1880602_1880603,official,1,marriage
+FAM_1880462_1880463,1880462,1880463,M_1880462_1880463,official,1,marriage
 FAM_1979000_1979001,1979000,1979001,M_1979000,official,1,marriage
 FAM_3761172_3761173,3761172,3761173,M_3761172_3761173,official,1,marriage
 FAM_3761174_3761175,3761174,3761175,M_3761174_3761175,official,1,marriage
@@ -1455,7 +1442,7 @@ FAM_14714_X,14714,,,official,1,single_parent
 FAM_15238_X,15238,,,official,1,single_parent
 FAM_15242_X,15242,,,official,1,single_parent
 FAM_15254_X,15254,,,official,1,single_parent
-FAM_15298_X,15298,,,official,1,single_parent
+FAM_15236_X,15236,,,official,1,single_parent
 FAM_15302_X,15302,,,official,1,single_parent
 FAM_15364_X,15364,,,official,1,single_parent
 FAM_15368_X,15368,,,official,1,single_parent
@@ -1487,7 +1474,6 @@ FAM_16222_X,16222,,,official,1,single_parent
 FAM_16288_X,16288,,,official,1,single_parent
 FAM_16290_X,16290,,,official,1,single_parent
 FAM_16292_X,16292,,,official,1,single_parent
-FAM_16354_X,16354,,,official,1,single_parent
 FAM_16370_X,16370,,,official,1,single_parent
 FAM_16374_X,16374,,,official,1,single_parent
 FAM_29122_X,29122,,,official,1,single_parent
@@ -1543,7 +1529,6 @@ FAM_31600_X,31600,,,official,1,single_parent
 FAM_31856_X,31856,,,official,1,single_parent
 FAM_32012_X,32012,,,official,1,single_parent
 FAM_32290_X,32290,,,official,1,single_parent
-FAM_32706_X,32706,,,official,1,single_parent
 FAM_32738_X,32738,,,official,1,single_parent
 FAM_32754_X,32754,,,official,1,single_parent
 FAM_32758_X,32758,,,official,1,single_parent
@@ -1597,7 +1582,6 @@ FAM_64880_X,64880,,,official,1,single_parent
 FAM_65154_X,65154,,,official,1,single_parent
 FAM_65178_X,65178,,,official,1,single_parent
 FAM_65180_X,65180,,,official,1,single_parent
-FAM_65410_X,65410,,,official,1,single_parent
 FAM_65490_X,65490,,,official,1,single_parent
 FAM_65506_X,65506,,,official,1,single_parent
 FAM_116480_X,116480,,,official,1,single_parent
@@ -1620,11 +1604,9 @@ FAM_122410_X,122410,,,official,1,single_parent
 FAM_122528_X,122528,,,official,1,single_parent
 FAM_122532_X,122532,,,official,1,single_parent
 FAM_122544_X,122544,,,official,1,single_parent
-FAM_122628_X,122628,,,official,1,single_parent
 FAM_122960_X,122960,,,official,1,single_parent
 FAM_122970_X,122970,,,official,1,single_parent
 FAM_122980_X,122980,,,official,1,single_parent
-FAM_130352_X,130352,,,official,1,single_parent
 FAM_123792_X,123792,,,official,1,single_parent
 FAM_124074_X,124074,,,official,1,single_parent
 FAM_124456_X,124456,,,official,1,single_parent
@@ -1639,7 +1621,6 @@ FAM_128644_X,128644,,,official,1,single_parent
 FAM_129760_X,129760,,,official,1,single_parent
 FAM_130354_X,130354,,,official,1,single_parent
 FAM_130360_X,130360,,,official,1,single_parent
-FAM_130816_X,130816,,,official,1,single_parent
 FAM_130950_X,130950,,,official,1,single_parent
 FAM_131008_X,131008,,,official,1,single_parent
 FAM_131010_X,131010,,,official,1,single_parent
@@ -1670,7 +1651,6 @@ FAM_258054_X,258054,,,official,1,single_parent
 FAM_259520_X,259520,,,official,1,single_parent
 FAM_260608_X,260608,,,official,1,single_parent
 FAM_260612_260613,260612,260613,,official,1,parents_bio
-FAM_260704_X,260704,,,official,1,single_parent
 FAM_262016_X,262016,,,official,1,single_parent
 FAM_262020_X,262020,,,official,1,single_parent
 FAM_466480_X,466480,,,official,1,single_parent
@@ -1693,7 +1673,6 @@ FAM_498680_X,498680,,,official,1,single_parent
 FAM_498692_X,498692,,,official,1,single_parent
 FAM_498694_X,498694,,,official,1,single_parent
 FAM_516096_X,516096,,,official,1,single_parent
-FAM_521408_X,521408,,,official,1,single_parent
 FAM_523912_X,523912,,,official,1,single_parent
 FAM_523914_X,523914,,,official,1,single_parent
 FAM_524040_X,524040,,,official,1,single_parent
@@ -1704,11 +1683,10 @@ FAM_941632_X,941632,,,official,1,single_parent
 FAM_976200_X,976200,,,official,1,single_parent
 FAM_979280_X,979280,,,official,1,single_parent
 FAM_989460_X,989460,,,official,1,single_parent
-FAM_989478_X,989478,,,official,1,single_parent
 FAM_997384_X,997384,,,official,1,single_parent
 FAM_1875968_X,1875968,,,official,1,single_parent
 FAM_1880120_X,1880120,,,official,1,single_parent
-FAM_1880600_X,1880600,,,official,1,single_parent
+FAM_1880460_X,1880460,,,official,1,single_parent
 FAM_1880584_X,1880584,,,official,1,single_parent
 FAM_1883264_X,1883264,,,official,1,single_parent
 FAM_1883268_X,1883268,,,official,1,single_parent
@@ -1717,7 +1695,7 @@ FAM_1952400_X,1952400,,,official,1,single_parent
 FAM_3751936_X,3751936,,,official,1,single_parent
 FAM_3760240_X,3760240,,,official,1,single_parent
 FAM_3761200_X,3761200,,,official,1,single_parent
-FAM_3761204_3766205,3761204,3766205,,official,1,parents_bio
+FAM_3761204_3761205,3761204,3761205,,official,1,parents_bio
 FAM_7503872_X,7503872,,,official,1,single_parent
 FAM_7520480_X,7520480,,,official,1,single_parent
 FAM_7522344_X,7522344,,,official,1,single_parent
@@ -1738,7 +1716,7 @@ FAM_60179200_X,60179200,,,official,1,single_parent
 FAM_120357504_X,120357504,,,official,1,single_parent
 FAM_120358400_X,120358400,,,official,1,single_parent
 FAM_240715008_X,240715008,,,official,1,single_parent
-FAM_241042944_X,241042944,,,official,1,single_parent
+FAM_240716800_X,240716800,,,official,1,single_parent
 FAM_481430016_X,481430016,,,official,1,single_parent
 FAM_482085888_X,482085888,,,official,1,single_parent
 FAM_962860032_X,962860032,,,official,1,single_parent
