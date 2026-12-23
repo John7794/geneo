@@ -314,7 +314,7 @@ export class AccountModalManager {
 							? `<button id="btn-account-logout" type="button" class="btn btn-secondary account-logout-btn">
 								<i class="ri-logout-box-r-line"></i> Вийти з акаунту
 							</button>`
-							: `<a href="/login" class="btn btn-primary account-login-btn">
+							: `<a href="/login${window.location.search ? "?redirect=" + encodeURIComponent(window.location.pathname + window.location.search) : ""}" class="btn btn-primary account-login-btn">
 								<i class="ri-login-box-line"></i> Увійти або створити кабінет
 							</a>`
 					}
@@ -428,7 +428,7 @@ export class AccountModalManager {
 					<h4>Запросити до дерева:</h4>
 					<form id="account-share-form" class="share-inline-form">
 						<div class="form-inputs-row">
-							<input type="email" id="share-input-email" placeholder="Email родича..." required class="form-input" />
+							<input type="text" id="share-input-email" placeholder="Email або телефон родича..." required class="form-input" inputmode="email" spellcheck="false" autocapitalize="none" />
 							<div class="share-role-locked-badge" style="display: flex; align-items: center; gap: 6px; padding: 0 12px; height: 40px; background: var(--color-bg-body); border: 1px solid var(--color-border); border-radius: 8px; font-size: 13px; font-weight: 600; color: var(--color-text-muted); white-space: nowrap;">
 								<i class="ri-eye-line" style="color: var(--color-primary);"></i> Тільки перегляд
 							</div>
@@ -438,6 +438,11 @@ export class AccountModalManager {
 							</button>
 						</div>
 					</form>
+					<p class="share-help-note">
+						<i class="ri-information-line"></i>
+						<span>Запрошений родич зможе відкрити будь-яке посилання на дерево, просто ввівши свою пошту <strong>без пароля</strong>, або за персональним посиланням в один клік.</span>
+					</p>
+					<div id="share-feedback-box" class="share-feedback-box hidden"></div>
 				</div>
 
 				<div class="shared-users-box">
@@ -761,12 +766,46 @@ export class AccountModalManager {
 			return;
 		}
 
+		const buildPersonalInviteLink = (inviteToken) => {
+			const url = new URL(window.location.href);
+			url.searchParams.delete("guest");
+			url.searchParams.delete("ws");
+			url.searchParams.set("invite", inviteToken);
+			return url.toString();
+		};
+
+		const copyInviteLink = async (inviteToken, btnEl) => {
+			if (!inviteToken) return;
+			const link = buildPersonalInviteLink(inviteToken);
+			try {
+				await navigator.clipboard.writeText(link);
+			} catch (_) {
+				window.prompt("Скопіюйте персональне посилання для входу в 1 клік:", link);
+			}
+			if (btnEl) {
+				const prevHtml = btnEl.innerHTML;
+				btnEl.classList.add("is-copied");
+				btnEl.innerHTML = `<i class="ri-check-line"></i> <span>Скопійовано</span>`;
+				setTimeout(() => {
+					btnEl.classList.remove("is-copied");
+					btnEl.innerHTML = prevHtml;
+				}, 2000);
+			}
+		};
+
+		this._copyInviteLink = copyInviteLink;
+
 		const shareForm = this.modal.querySelector("#account-share-form");
+		const feedbackBox = this.modal.querySelector("#share-feedback-box");
 		if (shareForm) {
 			shareForm.onsubmit = async (e) => {
 				e.preventDefault();
-				const email = this.modal.querySelector("#share-input-email").value;
+				const emailInput = this.modal.querySelector("#share-input-email");
+				const email = emailInput.value.trim();
 				const role = this.modal.querySelector("#share-input-role").value;
+				const submitBtn = shareForm.querySelector('button[type="submit"]');
+
+				if (submitBtn) submitBtn.disabled = true;
 
 				try {
 					const res = await fetch("/api/invite", {
@@ -777,16 +816,39 @@ export class AccountModalManager {
 						},
 						body: JSON.stringify({ email, canShare: role === "editor", canSync: false }),
 					});
-					if (res.ok) {
-						alert(`Запрошення для ${email} успішно надіслано!`);
-						this.modal.querySelector("#share-input-email").value = "";
+					const data = await res.json().catch(() => ({}));
+					if (res.ok && data.success) {
+						emailInput.value = "";
+						if (feedbackBox) {
+							const safeEmail = String(data.email || email).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+							feedbackBox.className = "share-feedback-box";
+							feedbackBox.innerHTML = `
+								<span>✅ Доступ для <strong>${safeEmail}</strong> відкрито (вхід без пароля).</span>
+								${data.inviteToken ? `<button type="button" class="btn-copy-invite" id="btn-copy-new-invite"><i class="ri-link"></i> <span>Скопіювати посилання</span></button>` : ""}
+							`;
+							const copyNewBtn = feedbackBox.querySelector("#btn-copy-new-invite");
+							if (copyNewBtn && data.inviteToken) {
+								copyNewBtn.onclick = () => copyInviteLink(data.inviteToken, copyNewBtn);
+							}
+						}
 						this._loadSharedList();
 					} else {
-						const err = await res.json().catch(() => ({}));
-						alert(err.error || "Помилка запрошення");
+						if (feedbackBox) {
+							feedbackBox.className = "share-feedback-box is-error";
+							feedbackBox.textContent = data.error || "Помилка надання доступу.";
+						} else {
+							alert(data.error || "Помилка запрошення");
+						}
 					}
 				} catch (err) {
-					alert("Помилка з'єднання з сервером.");
+					if (feedbackBox) {
+						feedbackBox.className = "share-feedback-box is-error";
+						feedbackBox.textContent = "Помилка з'єднання з сервером.";
+					} else {
+						alert("Помилка з'єднання з сервером.");
+					}
+				} finally {
+					if (submitBtn) submitBtn.disabled = false;
 				}
 			};
 		}
@@ -811,6 +873,8 @@ export class AccountModalManager {
 					return;
 				}
 
+				const esc = (v) => String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
 				listContainer.innerHTML = `
 					<div class="shared-users-table">
 						${shares
@@ -819,19 +883,38 @@ export class AccountModalManager {
 							<div class="shared-user-row">
 								<div class="shared-user-info">
 									<i class="ri-mail-line"></i>
-									<span>${s.email}</span>
+									<span>${esc(s.email)}</span>
 									<span class="user-role-tag">${s.canShare ? "Редактор" : "Перегляд"}</span>
 									${s.status === "left" ? '<span class="user-role-tag" style="background: rgba(239, 68, 68, 0.12); color: #dc2626; border-color: rgba(239, 68, 68, 0.3);"><i class="ri-user-unfollow-line"></i> Покинув перегляд</span>' : ""}
 								</div>
-								<button class="btn-revoke-share" data-id="${s.id}" title="Відкликати / Видалити доступ">
-									<i class="ri-delete-bin-line"></i>
-								</button>
+								<div class="shared-user-actions">
+									${
+										s.inviteToken
+											? `<button type="button" class="btn-copy-invite" data-token="${esc(s.inviteToken)}" title="Скопіювати персональне посилання (вхід в 1 клік без пароля)">
+												<i class="ri-link"></i> <span>Посилання</span>
+											</button>`
+											: ""
+									}
+									<button type="button" class="btn-revoke-share" data-id="${esc(s.id)}" title="Відкликати / Видалити доступ">
+										<i class="ri-delete-bin-line"></i>
+									</button>
+								</div>
 							</div>
 						`,
 							)
 							.join("")}
 					</div>
 				`;
+
+				// Обробник копіювання персонального посилання
+				listContainer.querySelectorAll(".btn-copy-invite").forEach((btn) => {
+					btn.onclick = () => {
+						const token = btn.getAttribute("data-token");
+						if (token && this._copyInviteLink) {
+							this._copyInviteLink(token, btn);
+						}
+					};
+				});
 
 				// Обробник видалення доступу
 				listContainer.querySelectorAll(".btn-revoke-share").forEach((btn) => {

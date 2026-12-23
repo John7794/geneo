@@ -767,6 +767,95 @@ select.form-input {
 	color: #cbd5e1;
 }
 
+.shared-user-actions {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	flex-shrink: 0;
+}
+
+.btn-copy-invite {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	background: rgba(37, 99, 235, 0.08);
+	border: 1px solid rgba(37, 99, 235, 0.22);
+	color: var(--color-primary, #2563eb);
+	cursor: pointer;
+	padding: 4px 8px;
+	border-radius: 6px;
+	font-size: 12px;
+	font-weight: 600;
+	transition: background 0.15s ease, color 0.15s ease;
+}
+
+.btn-copy-invite:hover {
+	background: rgba(37, 99, 235, 0.16);
+}
+
+.btn-copy-invite.is-copied {
+	background: rgba(16, 185, 129, 0.14);
+	border-color: rgba(16, 185, 129, 0.35);
+	color: #059669;
+}
+
+:root.theme-dark .btn-copy-invite {
+	background: rgba(59, 130, 246, 0.14);
+	border-color: rgba(59, 130, 246, 0.32);
+	color: #93c5fd;
+}
+
+:root.theme-dark .btn-copy-invite.is-copied {
+	color: #34d399;
+}
+
+.share-help-note {
+	display: flex;
+	align-items: flex-start;
+	gap: 8px;
+	margin: 10px 0 0 0;
+	font-size: 0.8125rem;
+	line-height: 1.45;
+	color: var(--color-text-muted);
+}
+
+.share-help-note i {
+	color: var(--color-primary, #2563eb);
+	font-size: 15px;
+	margin-top: 2px;
+	flex-shrink: 0;
+}
+
+.share-feedback-box {
+	margin-top: 12px;
+	padding: 10px 12px;
+	border-radius: 8px;
+	font-size: 0.85rem;
+	line-height: 1.4;
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 10px;
+	flex-wrap: wrap;
+	background: rgba(16, 185, 129, 0.1);
+	border: 1px solid rgba(16, 185, 129, 0.3);
+	color: #065f46;
+}
+
+.share-feedback-box.is-error {
+	background: rgba(239, 68, 68, 0.1);
+	border-color: rgba(239, 68, 68, 0.3);
+	color: #b91c1c;
+}
+
+:root.theme-dark .share-feedback-box {
+	color: #a7f3d0;
+}
+
+:root.theme-dark .share-feedback-box.is-error {
+	color: #fca5a5;
+}
+
 .btn-revoke-share {
 	background: transparent;
 	border: none;

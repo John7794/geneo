@@ -163,7 +163,11 @@ export async function fetchJson(url) {
 
 	const fetchPromise = (async () => {
 		// URL вже містить параметр версії
-		const response = await fetch(url, { cache: 'no-store', headers: { 'Pragma': 'no-cache', 'Cache-Control': 'no-cache' } });
+		const token = localStorage.getItem("auth_token") || "";
+		const headers = { 'Pragma': 'no-cache', 'Cache-Control': 'no-cache' };
+		if (token) headers['Authorization'] = `Bearer ${token}`;
+
+		const response = await fetch(url, { cache: 'no-store', headers });
 
 		if (!response.ok)
 			throw new Error(`JSON HTTP ${response.status} for ${url}`);

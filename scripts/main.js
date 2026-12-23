@@ -58,15 +58,27 @@ class App {
 	async init() {
 		const loader = document.getElementById("app-loader");
 		try {
+			if (window.__geneoAuthReady) {
+				await window.__geneoAuthReady;
+			}
 			if (i18n.init) await i18n.init();
 
 			this.authManager = new AuthManager();
 			const currentUser = await this.authManager.init();
 
-			// AUTH GATE: неавторизовані користувачі перенаправляються на /login
+			// AUTH GATE: неавторизовані користувачі перенаправляються на /login із збереженням цільового посилання
 			const isGuestMode = new URLSearchParams(window.location.search).get("guest") === "true";
+			const redirectToLogin = () => {
+				const target = window.location.pathname + window.location.search;
+				const loginUrl = new URL("/login", window.location.origin);
+				if (target && target !== "/") {
+					loginUrl.searchParams.set("redirect", target);
+				}
+				window.location.replace(loginUrl.pathname + loginUrl.search);
+			};
+
 			if (!this.authManager.isAuthenticated && !isGuestMode) {
-				window.location.href = "/login";
+				redirectToLogin();
 				return;
 			}
 			
@@ -80,32 +92,40 @@ class App {
 				isMainAdmin: this.authManager.isAdmin() 
 			};
 
-			try {
-				const configRes = await fetch('/api/config', { headers: { 'Authorization': 'Bearer ' + (localStorage.getItem('auth_token') || '') } });
-				if (configRes.ok) {
-					const configData = await configRes.json();
-					if (configData.rootPerson) {
-						this.rootPersonId = configData.rootPerson;
-						userConfig.rootPerson = configData.rootPerson;
+			if (this.authManager.isAuthenticated) {
+				try {
+					const token = localStorage.getItem('auth_token') || '';
+					const cfgHeaders = token ? { 'Authorization': 'Bearer ' + token } : {};
+					const configRes = await fetch('/api/config', { cache: 'no-store', headers: cfgHeaders });
+					if (configRes.status === 401 && !isGuestMode) {
+						redirectToLogin();
+						return;
 					}
-					if (configData.hiddenProfiles) {
-						userConfig.hiddenProfiles = configData.hiddenProfiles;
-					}
-					userConfig.email = currentUser?.email || "";
-					userConfig.canShare = configData.canShare || false;
-					userConfig.canSync = configData.canSync || false;
-					userConfig.isMainAdmin = !!(configData.isMainAdmin || this.authManager.isAdmin());
-					userConfig.isAuthorOwner = !!configData.isAuthorOwner || (currentUser?.email?.toLowerCase() === "ivanselivanov771994@gmail.com");
-					userConfig.hasAuthorTreeAccess = userConfig.isAuthorOwner || configData.hasAuthorTreeAccess === true;
-					window.userConfig = userConfig;
+					if (configRes.ok) {
+						const configData = await configRes.json();
+						if (configData.rootPerson) {
+							this.rootPersonId = configData.rootPerson;
+							userConfig.rootPerson = configData.rootPerson;
+						}
+						if (configData.hiddenProfiles) {
+							userConfig.hiddenProfiles = configData.hiddenProfiles;
+						}
+						userConfig.email = configData.user?.email || currentUser?.email || "";
+						userConfig.canShare = configData.canShare || false;
+						userConfig.canSync = configData.canSync || false;
+						userConfig.isMainAdmin = !!(configData.isMainAdmin || this.authManager.isAdmin());
+						userConfig.isAuthorOwner = !!configData.isAuthorOwner || (userConfig.email.toLowerCase() === "ivanselivanov771994@gmail.com");
+						userConfig.hasAuthorTreeAccess = userConfig.isAuthorOwner || configData.hasAuthorTreeAccess === true;
+						window.userConfig = userConfig;
 
-					const btnShare = document.getElementById("btn-share");
-					if (btnShare) {
-						btnShare.style.display = userConfig.canShare ? "" : "none";
+						const btnShare = document.getElementById("btn-share");
+						if (btnShare) {
+							btnShare.style.display = userConfig.canShare ? "" : "none";
+						}
 					}
+				} catch(e) {
+					console.warn("⚠️ Could not fetch user config, using defaults", e);
 				}
-			} catch(e) {
-				console.warn("⚠️ Could not fetch user config, using defaults", e);
 			}
 
 			this.workspaceManager = new WorkspaceManager();

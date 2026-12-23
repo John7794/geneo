@@ -18,6 +18,8 @@ const KNOWN_QUERY_PARAMS = new Set([
 	"line",
 	"ws",
 	"guest",
+	"invite",
+	"redirect",
 	"timeline_mode",
 	"timeline_start",
 	"timeline_end",

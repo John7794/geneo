@@ -156,19 +156,46 @@ export class ShareManager {
 				return;
 			}
 			
-			listContainer.innerHTML = shares.map(share => `
-				<li style="display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--color-border-light);">
-					<span style="font-size: 14px; color: var(--color-text-main); display: flex; align-items: center; gap: 8px;">
-						<span>${share.email}</span>
-						<span style="font-size: 11px; padding: 2px 6px; border-radius: 4px; background: ${share.canShare ? "rgba(37, 99, 235, 0.1)" : "rgba(100, 116, 139, 0.1)"}; color: ${share.canShare ? "#2563eb" : "#64748b"}; font-weight: 500;">
+			listContainer.innerHTML = shares.map(share => {
+				const safeEmail = String(share.email || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+				return `
+				<li style="display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--color-border-light);">
+					<span style="font-size: 14px; color: var(--color-text-main); display: flex; align-items: center; gap: 8px; min-width: 0;">
+						<span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${safeEmail}</span>
+						<span style="font-size: 11px; padding: 2px 6px; border-radius: 4px; flex-shrink: 0; background: ${share.canShare ? "rgba(37, 99, 235, 0.1)" : "rgba(100, 116, 139, 0.1)"}; color: ${share.canShare ? "#2563eb" : "#64748b"}; font-weight: 500;">
 							${share.canShare ? "Редактор" : "Перегляд"}
 						</span>
 					</span>
-					<button class="btn btn-icon js-revoke-share" data-id="${share.id}" style="color: var(--color-error); padding: 4px;" title="Скасувати доступ">
-						<i class="ri-delete-bin-line"></i>
-					</button>
+					<span style="display: flex; align-items: center; gap: 4px; flex-shrink: 0;">
+						${share.inviteToken ? `<button class="btn btn-icon js-copy-invite" data-token="${share.inviteToken}" style="color: var(--color-primary); padding: 4px;" title="Скопіювати персональне посилання (вхід в 1 клік)"><i class="ri-link"></i></button>` : ""}
+						<button class="btn btn-icon js-revoke-share" data-id="${share.id}" style="color: var(--color-error); padding: 4px;" title="Скасувати доступ">
+							<i class="ri-delete-bin-line"></i>
+						</button>
+					</span>
 				</li>
-			`).join("");
+			`;
+			}).join("");
+
+			listContainer.querySelectorAll('.js-copy-invite').forEach(btn => {
+				btn.addEventListener('click', async (e) => {
+					e.preventDefault();
+					const inviteToken = btn.getAttribute('data-token');
+					if (!inviteToken) return;
+					const url = new URL(window.location.href);
+					url.searchParams.delete('guest');
+					url.searchParams.delete('ws');
+					url.searchParams.set('invite', inviteToken);
+					const link = url.toString();
+					try {
+						await navigator.clipboard.writeText(link);
+					} catch (_) {
+						window.prompt("Скопіюйте персональне посилання:", link);
+					}
+					const prevHtml = btn.innerHTML;
+					btn.innerHTML = '<i class="ri-check-line" style="color: var(--color-success);"></i>';
+					setTimeout(() => { btn.innerHTML = prevHtml; }, 1800);
+				});
+			});
 			
 			const revokeBtns = listContainer.querySelectorAll('.js-revoke-share');
 			revokeBtns.forEach(btn => {

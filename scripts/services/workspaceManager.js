@@ -89,7 +89,10 @@ export class WorkspaceManager {
 		const storedWsId = localStorage.getItem(STORAGE_KEYS.ACTIVE_WS_ID);
 
 		let targetId = requestedWsId || storedWsId;
-		if (!hasAuthorTreeAccess && targetId === DEFAULT_AUTHOR_WORKSPACE_ID) {
+		// Якщо користувач відкрив пряме посилання на персону (?id=...) без параметра ?ws= і має доступ до дерева автора — відкриваємо саме дерево автора
+		if (!requestedWsId && urlParams.has("id") && hasAuthorTreeAccess && !hiddenWorkspaces.includes(DEFAULT_AUTHOR_WORKSPACE_ID)) {
+			targetId = DEFAULT_AUTHOR_WORKSPACE_ID;
+		} else if (!hasAuthorTreeAccess && targetId === DEFAULT_AUTHOR_WORKSPACE_ID) {
 			targetId = customList.length > 0 ? customList[0].id : null;
 		} else if (!targetId) {
 			targetId = hasAuthorTreeAccess ? DEFAULT_AUTHOR_WORKSPACE_ID : (customList[0]?.id || null);

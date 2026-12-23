@@ -28,20 +28,36 @@ export class AuthManager {
 		}
 
 		// 2. Валідація сесії на сервері
-		const token = localStorage.getItem(this._storageKeyToken);
+		let token = "";
+		try {
+			token = localStorage.getItem(this._storageKeyToken) || "";
+		} catch (e) {}
+
 		try {
 			const headers = {};
 			if (token) headers["Authorization"] = `Bearer ${token}`;
 
-			const res = await fetch("/api/auth-me", { headers });
+			const res = await fetch("/api/auth-me", { cache: "no-store", headers });
 			if (res.ok) {
 				const data = await res.json();
 				if (data.authenticated && data.user) {
 					this.user = data.user;
 					this.isAuthenticated = true;
-					localStorage.setItem(this._storageKeyUser, JSON.stringify(this.user));
+					try {
+						localStorage.setItem(this._storageKeyUser, JSON.stringify(this.user));
+					} catch (e) {}
 					this._notifyListeners();
 					return this.user;
+				} else {
+					// Сервер підтвердив відсутність активної сесії — скидаємо застарілий локальний кеш
+					this.user = null;
+					this.isAuthenticated = false;
+					try {
+						localStorage.removeItem(this._storageKeyToken);
+						localStorage.removeItem(this._storageKeyUser);
+					} catch (e) {}
+					this._notifyListeners();
+					return null;
 				}
 			}
 		} catch (e) {

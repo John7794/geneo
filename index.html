@@ -90,19 +90,89 @@
 
 <body>
     <script>
-        fetch('/api/config', {
-            cache: "no-store",
-            headers: {
-                'Authorization': 'Bearer ' + (localStorage.getItem('auth_token') || '')
+        window.__geneoAuthReady = (async function () {
+            const params = new URLSearchParams(window.location.search);
+            const inviteToken = params.get("invite");
+            const isGuest = params.get("guest") === "true";
+
+            function buildCleanRedirect() {
+                const cleanParams = new URLSearchParams(window.location.search);
+                cleanParams.delete("invite");
+                const qs = cleanParams.toString();
+                return window.location.pathname + (qs ? "?" + qs : "");
             }
-        }).then(res => {
-            if (!res.ok) {
-                window.location.href = "/login";
+
+            function goToLogin(extraParams) {
+                const loginUrl = new URL("/login", window.location.origin);
+                const target = buildCleanRedirect();
+                if (target && target !== "/") {
+                    loginUrl.searchParams.set("redirect", target);
+                }
+                if (extraParams) {
+                    Object.keys(extraParams).forEach((k) => {
+                        if (extraParams[k]) loginUrl.searchParams.set(k, extraParams[k]);
+                    });
+                }
+                window.location.replace(loginUrl.pathname + loginUrl.search);
+                return new Promise(() => {});
             }
-        }).catch(e => {
-            console.error("Failed to check auth, redirecting to login");
-            window.location.href = "/login";
-        });
+
+            if (inviteToken) {
+                try {
+                    const invRes = await fetch("/api/auth-invite", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ token: inviteToken }),
+                    });
+                    const invData = await invRes.json().catch(() => ({}));
+                    if (invRes.ok && invData.success) {
+                        try {
+                            const prevRaw = localStorage.getItem("geneo_user");
+                            const prevEmail = prevRaw ? (JSON.parse(prevRaw)?.email || "").toLowerCase() : "";
+                            const nextEmail = (invData.user?.email || "").toLowerCase();
+                            if (prevEmail && nextEmail && prevEmail !== nextEmail) {
+                                localStorage.removeItem("geneo_hidden_workspaces");
+                                localStorage.removeItem("geneo_active_ws_id");
+                            }
+                            if (invData.token) localStorage.setItem("auth_token", invData.token);
+                            if (invData.user) localStorage.setItem("geneo_user", JSON.stringify(invData.user));
+                        } catch (e) {}
+                        window.history.replaceState({}, "", buildCleanRedirect());
+                        return true;
+                    }
+                    if (invData.nextStep === "password") {
+                        return goToLogin({ email: invData.email || "", require_password: "1" });
+                    }
+                    return goToLogin({ invite_error: "1" });
+                } catch (e) {
+                    return goToLogin({ invite_error: "1" });
+                }
+            }
+
+            if (isGuest) {
+                return true;
+            }
+
+            try {
+                let token = "";
+                try {
+                    token = localStorage.getItem("auth_token") || "";
+                } catch (e) {}
+                const headers = {};
+                if (token) headers["Authorization"] = "Bearer " + token;
+
+                const res = await fetch("/api/config", {
+                    cache: "no-store",
+                    headers,
+                });
+                if (res.status === 401) {
+                    return goToLogin();
+                }
+            } catch (e) {
+                console.warn("Auth pre-check network warning:", e);
+            }
+            return true;
+        })();
     </script>
     <div id="app-loader" class="loader">
         <div class="loader__spinner"></div>
