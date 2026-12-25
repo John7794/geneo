@@ -143,12 +143,29 @@
 	--error-title-margin-bottom: 0.5rem;
 
 	--error-desc-margin-bottom: 2rem;
+
+	/* ==========================================
+       8. СКРОЛБАР ТА УНІФІКОВАНІ ТАБЛИЦІ
+       ========================================== */
+	--scrollbar-track: transparent;
+	--scrollbar-thumb: rgba(100, 116, 139, 0.36);
+	--scrollbar-thumb-hover: rgba(71, 85, 105, 0.62);
+
+	--table-surface-bg: var(--color-bg-card);
+	--table-header-bg: var(--color-bg-subtle);
+	--table-group-bg: #f1f5f9;
+	--table-group-bg-hover: #e2e8f0;
+	--table-row-hover: var(--color-bg-hover);
+	--table-border: var(--color-border);
+	--table-row-border: var(--color-border-light);
 }
 
 /* ==========================================
    ТЕМНА ТЕМА (Активується скриптом через клас)
    ========================================== */
 :root.theme-dark {
+	color-scheme: dark;
+
 	/* 🔥 ДОДАНО: Адаптація головного синього кольору для темного фону */
 	--color-primary: #3b82f6; /* Трохи світліший синій текст для контрасту */
 	--color-primary-hover: #60a5fa;
@@ -190,6 +207,19 @@
 	/* ЗМІННІ ДЛЯ ДЕРЕВА */
 	--color-tree-line: #4b5563;
 	--color-tree-pattern: rgba(255, 255, 255, 0.05);
+
+	/* СКРОЛБАР ТА УНІФІКОВАНІ ТАБЛИЦІ (ТЕМНА ТЕМА) */
+	--scrollbar-track: transparent;
+	--scrollbar-thumb: rgba(148, 163, 184, 0.34);
+	--scrollbar-thumb-hover: rgba(148, 163, 184, 0.58);
+
+	--table-surface-bg: var(--color-bg-card);
+	--table-header-bg: #192237;
+	--table-group-bg: #1b253b;
+	--table-group-bg-hover: #22304c;
+	--table-row-hover: #1e293b;
+	--table-border: #26334d;
+	--table-row-border: #1d2840;
 
 	--shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.4), 0 8px 10px -6px rgba(0, 0, 0, 0.3);
 }

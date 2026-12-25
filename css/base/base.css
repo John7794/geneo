@@ -62,25 +62,31 @@ a:focus {
 	outline-offset: 2px;
 }
 
-/* Scrollbar styles */
-::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
+/* Sleek cross-browser scrollbar styles */
+:root {
+	scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
-::-webkit-scrollbar-track {
-    background: transparent;
-}
+@supports not (scrollbar-color: auto) {
+	::-webkit-scrollbar {
+		width: 6px;
+		height: 6px;
+	}
 
-::-webkit-scrollbar-thumb {
-    background: var(--color-border);
-    border-radius: 4px;
-}
+	::-webkit-scrollbar-track {
+		background: var(--scrollbar-track);
+	}
 
-::-webkit-scrollbar-thumb:hover {
-    background: var(--color-text-muted);
-}
+	::-webkit-scrollbar-thumb {
+		background: var(--scrollbar-thumb);
+		border-radius: var(--radius-full);
+	}
 
-::-webkit-scrollbar-corner {
-    background: transparent;
+	::-webkit-scrollbar-thumb:hover {
+		background: var(--scrollbar-thumb-hover);
+	}
+
+	::-webkit-scrollbar-corner {
+		background: transparent;
+	}
 }

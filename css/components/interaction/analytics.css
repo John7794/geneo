@@ -92,20 +92,31 @@
         overflow-x: hidden;
         padding: 24px 28px;
         box-sizing: border-box;
+        scrollbar-width: thin;
+        scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
     }
 
-    .analytics-dialog .analytics-body::-webkit-scrollbar {
-        width: 6px;
+    .analytics-dialog .analytics-body:hover {
+        scrollbar-color: var(--scrollbar-thumb-hover) var(--scrollbar-track);
     }
-    .analytics-dialog .analytics-body::-webkit-scrollbar-track {
-        background: transparent;
-    }
-    .analytics-dialog .analytics-body::-webkit-scrollbar-thumb {
-        background: var(--color-border);
-        border-radius: 999px;
-    }
-    .analytics-dialog .analytics-body::-webkit-scrollbar-thumb:hover {
-        background: var(--color-text-muted);
+
+    @supports not (scrollbar-color: auto) {
+        .analytics-dialog .analytics-body {
+            scrollbar-width: auto;
+        }
+        .analytics-dialog .analytics-body::-webkit-scrollbar {
+            width: 6px;
+        }
+        .analytics-dialog .analytics-body::-webkit-scrollbar-track {
+            background: var(--scrollbar-track);
+        }
+        .analytics-dialog .analytics-body::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: var(--radius-full);
+        }
+        .analytics-dialog .analytics-body::-webkit-scrollbar-thumb:hover {
+            background: var(--scrollbar-thumb-hover);
+        }
     }
 
     .analytics-dialog .analytics-content {
@@ -790,17 +801,17 @@ body.in-analytics #mobile-menu-btn,
     grid-template-columns: minmax(0, 240px) minmax(0, 1fr);
     gap: 16px;
     align-items: center;
-    margin-bottom: 10px;
-    padding: 8px 12px;
-    border-radius: 10px;
-    background: var(--color-bg-card);
-    border: 1px solid var(--color-border);
-    transition: background 0.15s ease, border-color 0.15s ease;
+    margin-bottom: 8px;
+    padding: 10px 14px;
+    border-radius: var(--radius-lg);
+    background: var(--table-surface-bg);
+    border: 1px solid var(--table-border);
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .analytics-lifespan-row:hover {
-    background: var(--color-bg-hover);
-    border-color: var(--color-primary-light, #93c5fd);
+    background: var(--table-row-hover);
+    border-color: var(--color-border-hover);
 }
 
 .analytics-lifespan-person-col {
@@ -1137,21 +1148,30 @@ body.in-analytics #mobile-menu-btn,
         overscroll-behavior: contain;
         padding-right: 6px;
         scrollbar-width: thin;
-        scrollbar-color: var(--color-border) transparent;
+        scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
     }
 
-    .events-sidebar-desktop > div::-webkit-scrollbar {
-        width: 4px;
+    .events-sidebar-desktop > div:hover {
+        scrollbar-color: var(--scrollbar-thumb-hover) var(--scrollbar-track);
     }
-    .events-sidebar-desktop > div::-webkit-scrollbar-track {
-        background: transparent;
-    }
-    .events-sidebar-desktop > div::-webkit-scrollbar-thumb {
-        background: var(--color-border);
-        border-radius: 4px;
-    }
-    .events-sidebar-desktop > div::-webkit-scrollbar-thumb:hover {
-        background: var(--color-text-muted);
+
+    @supports not (scrollbar-color: auto) {
+        .events-sidebar-desktop > div {
+            scrollbar-width: auto;
+        }
+        .events-sidebar-desktop > div::-webkit-scrollbar {
+            width: 6px;
+        }
+        .events-sidebar-desktop > div::-webkit-scrollbar-track {
+            background: var(--scrollbar-track);
+        }
+        .events-sidebar-desktop > div::-webkit-scrollbar-thumb {
+            background: var(--scrollbar-thumb);
+            border-radius: var(--radius-full);
+        }
+        .events-sidebar-desktop > div::-webkit-scrollbar-thumb:hover {
+            background: var(--scrollbar-thumb-hover);
+        }
     }
 
     .events-sidebar-desktop .profile-toc-title {
@@ -1313,18 +1333,19 @@ body.in-analytics #mobile-menu-btn,
 .analytics-event-month-item {
     list-style: none;
     margin: 0 !important;
-    padding: 11px 16px;
-    background: var(--color-bg-card);
-    border: 1px solid var(--color-border);
-    border-radius: 12px;
+    padding: 10px 14px;
+    background: var(--table-surface-bg);
+    border: 1px solid var(--table-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
     box-sizing: border-box;
-    transition: all 0.15s ease;
+    transition: background-color var(--transition-fast), border-color var(--transition-fast);
 }
 
 .analytics-death-item:hover,
 .analytics-place-item:hover,
 .analytics-event-month-item:hover {
-    border-color: var(--color-primary-light, rgba(37, 99, 235, 0.3));
+    border-color: var(--color-border-hover);
 }
 
 .analytics-place-item {
@@ -1354,7 +1375,7 @@ body.in-analytics #mobile-menu-btn,
 .analytics-place-title,
 .analytics-event-month-title {
     margin: 0;
-    font-size: 15.5px;
+    font-size: 14.5px;
     font-weight: 600;
     color: var(--color-text-main);
 }
@@ -1372,21 +1393,22 @@ body.in-analytics #mobile-menu-btn,
 
 .analytics-place-count-badge,
 .analytics-event-month-badge {
-    font-size: 13px;
+    font-size: 11px;
     font-weight: 600;
-    color: var(--color-text-muted);
-    background: var(--color-bg-body);
-    padding: 2px 8px;
-    border-radius: 999px;
-    border: 1px solid var(--color-border);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text-meta);
+    background: var(--table-surface-bg);
+    padding: 1px 8px;
+    border-radius: var(--radius-full);
+    border: 1px solid var(--table-border);
 }
 
 .analytics-death-icon,
 .analytics-place-icon,
 .analytics-event-month-icon {
-    transition: transform 0.3s ease;
-    color: var(--color-text-main);
-    font-size: 20px;
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), color var(--transition-fast);
+    color: var(--color-text-muted);
+    font-size: 18px;
     transform: rotate(0deg);
 }
 
@@ -1394,7 +1416,7 @@ body.in-analytics #mobile-menu-btn,
 .analytics-place-body,
 .analytics-event-month-body {
     padding-top: 10px;
-    border-top: 1px solid var(--color-border-light);
+    border-top: 1px solid var(--table-row-border);
     margin-top: 10px;
 }
 
@@ -2421,7 +2443,7 @@ body.in-analytics #mobile-menu-btn,
 }
 
 .analytics-event-participant-row.has-border-top {
-    border-top: 1px solid var(--color-border-light);
+    border-top: 1px solid var(--table-row-border);
 }
 
 .analytics-event-participant-content {

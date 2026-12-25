@@ -4,7 +4,7 @@ import { COLUMNS } from "../../core/dbSchema.js";
 import { i18n } from "../../core/i18n.js";
 import { escapeHtml } from "../../utils/helpers.js";
 import { normalizeGender } from "../../utils/genderUtils.js";
-import { getEffectiveStatusMap, getUrlIdentifier, resolveStatus } from "../../utils/personUtils.js";
+import { getAvatarUrl, getEffectiveStatusMap, getUrlIdentifier, resolveStatus } from "../../utils/personUtils.js";
 import { ensureIndexes } from "../../utils/profileUtils.js";
 
 const CYRILLIC_COLLATOR = new Intl.Collator("uk", {
@@ -44,6 +44,48 @@ function cleanValue(val) {
 	const s = String(val).trim();
 	if (!s || s === "null" || s === "undefined" || s === "?") return "";
 	return s;
+}
+
+/**
+ * Повертає URL реального фото особи або порожній рядок, якщо фото відсутнє чи є заглушкою.
+ */
+function resolveRealPhotoUrl(rawPhoto) {
+	const cleaned = cleanValue(rawPhoto);
+	if (!cleaned) return "";
+	const lower = cleaned.toLowerCase();
+	if (
+		lower.includes("male.png") ||
+		lower.includes("female.png") ||
+		lower.includes("avatar-") ||
+		lower.includes("placeholder") ||
+		lower.startsWith("data:image/svg+xml")
+	) {
+		return "";
+	}
+	const resolved = getAvatarUrl(cleaned, false, "", "");
+	if (!resolved || resolved.startsWith("data:image/svg+xml")) {
+		return "";
+	}
+	return resolved;
+}
+
+/**
+ * Повертає 2 великі ініціали (Прізвище + Ім'я) або 1 ініціал, якщо відома лише одна частина імені.
+ */
+function getPersonInitials(surname, name, patronymic = "") {
+	const firstChar = (val) => {
+		const s = cleanValue(val);
+		if (!s) return "";
+		const match = s.match(/[\p{L}\p{N}]/u);
+		return (match ? match[0] : Array.from(s)[0] || "").toUpperCase();
+	};
+	const sInit = firstChar(surname);
+	const nInit = firstChar(name);
+	if (sInit && nInit) return `${sInit}${nInit}`;
+	if (sInit) return sInit;
+	if (nInit) return nInit;
+	const pInit = firstChar(patronymic);
+	return pInit || "?";
 }
 
 /**
@@ -202,19 +244,26 @@ export class TableViewManager {
 
 		this.container = document.getElementById("table-view");
 		this.sortMode = "generations"; // "generations" (default) | "alphabetical"
+		this.genOrder = "oldest"; // "oldest" (earliest-to-latest) | "newest" (latest-to-earliest)
 		this.lineageMode = "all";
 		this._datasetSignature = null;
 		this._records = [];
-		this._genOrder = [];
+		this._genGroups = []; // [{ key, keyStr, tbody, headerRow, toggleBtn, rows }]
 		this._alphaOrder = [];
 		this._rowMap = new Map();
-		this._genHeaderMap = new Map();
+		this._collapsedGroups = new Set();
 		this._isDomBuilt = false;
+		this._theadResizeObserver = null;
 
 		this._handleSortClick = this._handleSortClick.bind(this);
+		this._handleGenOrderClick = this._handleGenOrderClick.bind(this);
+		this._handleBulkToggleClick = this._handleBulkToggleClick.bind(this);
+		this._handleTableClick = this._handleTableClick.bind(this);
 		this._handleLanguageChange = this._handleLanguageChange.bind(this);
+		this._syncStickyHeaderOffset = this._syncStickyHeaderOffset.bind(this);
 
 		document.addEventListener("i18n:languageChanged", this._handleLanguageChange);
+		window.addEventListener("resize", this._syncStickyHeaderOffset);
 		this._buildShell();
 	}
 
@@ -226,6 +275,11 @@ export class TableViewManager {
 	_buildShell() {
 		if (!this.container) return;
 
+		if (this._theadResizeObserver) {
+			this._theadResizeObserver.disconnect();
+			this._theadResizeObserver = null;
+		}
+
 		const titleText = this._t("table.title", "Таблиця роду");
 		const captionText = this._t("table.caption", "Таблиця всіх осіб родоводу");
 		const colIndex = this._t("table.colIndex", "Індекс");
@@ -233,45 +287,73 @@ export class TableViewManager {
 		const colBirthDeath = this._t("table.colBirthDeath", "Дати та місця народження і смерті");
 		const sortGenLabel = this._t("table.sortByGeneration", "За поколіннями");
 		const sortAlphaLabel = this._t("table.sortAlphabetical", "За алфавітом");
+		const collapseAllLabel = this._t("table.collapseAll", "Згорнути все");
+		const isNewestFirst = this.genOrder === "newest";
+		const genOrderLabel = isNewestFirst
+			? this._t("table.genOrderNewest", "Нові → Давні")
+			: this._t("table.genOrderOldest", "Давні → Нові");
+		const genOrderTitle = isNewestFirst
+			? this._t("table.genOrderTitleNewest", "Порядок поколінь: від найновіших до найдавніших (натисніть, щоб змінити)")
+			: this._t("table.genOrderTitleOldest", "Порядок поколінь: від найдавніших до найновіших (натисніть, щоб змінити)");
+		const genOrderIcon = isNewestFirst ? "ri-sort-asc" : "ri-sort-desc";
 
 		this.container.innerHTML = `
 			<div class="table-view-inner">
-				<header class="table-view-toolbar">
+				<header class="geneo-table-toolbar">
 					<div class="table-view-heading">
 						<h2 class="table-view-title" id="table-view-heading-title">${escapeHtml(titleText)}</h2>
 						<span class="table-view-count" id="table-view-count">0</span>
 					</div>
-					<div class="table-sort-toggle" role="group" aria-label="${escapeHtml(titleText)}">
+					<div class="geneo-table-controls">
 						<button type="button"
-							class="table-sort-btn ${this.sortMode === "generations" ? "active" : ""}"
-							data-sort="generations"
-							aria-pressed="${this.sortMode === "generations" ? "true" : "false"}">
-							<i class="ri-stack-line" aria-hidden="true"></i>
-							<span>${escapeHtml(sortGenLabel)}</span>
+							id="table-btn-bulk-toggle"
+							class="geneo-table-pill-btn geneo-table-pill-btn--outline ${this.sortMode !== "generations" ? "hidden" : ""}"
+							aria-pressed="false"
+							title="${escapeHtml(collapseAllLabel)}">
+							<i class="ri-contract-up-down-line" aria-hidden="true"></i>
+							<span>${escapeHtml(collapseAllLabel)}</span>
 						</button>
 						<button type="button"
-							class="table-sort-btn ${this.sortMode === "alphabetical" ? "active" : ""}"
-							data-sort="alphabetical"
-							aria-pressed="${this.sortMode === "alphabetical" ? "true" : "false"}">
-							<i class="ri-sort-asc" aria-hidden="true"></i>
-							<span>${escapeHtml(sortAlphaLabel)}</span>
+							id="table-btn-gen-order"
+							class="geneo-table-pill-btn geneo-table-pill-btn--outline ${this.sortMode !== "generations" ? "hidden" : ""}"
+							aria-pressed="${isNewestFirst ? "true" : "false"}"
+							title="${escapeHtml(genOrderTitle)}"
+							aria-label="${escapeHtml(genOrderTitle)}">
+							<i class="${genOrderIcon}" aria-hidden="true"></i>
+							<span>${escapeHtml(genOrderLabel)}</span>
 						</button>
+						<div class="geneo-table-segmented table-sort-toggle" role="group" aria-label="${escapeHtml(titleText)}">
+							<button type="button"
+								class="geneo-table-pill-btn table-sort-btn ${this.sortMode === "generations" ? "active" : ""}"
+								data-sort="generations"
+								aria-pressed="${this.sortMode === "generations" ? "true" : "false"}">
+								<i class="ri-stack-line" aria-hidden="true"></i>
+								<span>${escapeHtml(sortGenLabel)}</span>
+							</button>
+							<button type="button"
+								class="geneo-table-pill-btn table-sort-btn ${this.sortMode === "alphabetical" ? "active" : ""}"
+								data-sort="alphabetical"
+								aria-pressed="${this.sortMode === "alphabetical" ? "true" : "false"}">
+								<i class="ri-sort-asc" aria-hidden="true"></i>
+								<span>${escapeHtml(sortAlphaLabel)}</span>
+							</button>
+						</div>
 					</div>
 				</header>
 
-				<p id="table-sort-status" role="status" class="table-visually-hidden"></p>
+				<p id="table-sort-status" role="status" class="geneo-visually-hidden"></p>
 
-				<div tabindex="0" role="region" aria-labelledby="table-view-caption" class="geneo-table-wrapper">
+				<div tabindex="0" role="region" aria-labelledby="table-view-caption" class="geneo-table-wrapper geneo-scrollbar">
 					<table class="geneo-table" id="geneo-people-table">
-						<caption id="table-view-caption" class="table-visually-hidden">${escapeHtml(captionText)}</caption>
-						<thead>
+						<caption id="table-view-caption" class="geneo-visually-hidden">${escapeHtml(captionText)}</caption>
+						<thead id="geneo-table-head">
 							<tr>
 								<th scope="col" class="table-col-index">${escapeHtml(colIndex)}</th>
 								<th scope="col" class="table-col-name">${escapeHtml(colFullName)}</th>
 								<th scope="col" class="table-col-vitals">${escapeHtml(colBirthDeath)}</th>
 							</tr>
 						</thead>
-						<tbody id="geneo-table-body"></tbody>
+						<tbody id="geneo-table-flat-body" class="hidden"></tbody>
 					</table>
 				</div>
 			</div>
@@ -281,14 +363,32 @@ export class TableViewManager {
 		this.countEl = this.container.querySelector("#table-view-count");
 		this.statusEl = this.container.querySelector("#table-sort-status");
 		this.tableEl = this.container.querySelector("#geneo-people-table");
+		this.theadEl = this.container.querySelector("#geneo-table-head");
 		this.captionEl = this.container.querySelector("#table-view-caption");
-		this.tbodyEl = this.container.querySelector("#geneo-table-body");
+		this.flatTbodyEl = this.container.querySelector("#geneo-table-flat-body");
 		this.sortToggleEl = this.container.querySelector(".table-sort-toggle");
+		this.bulkToggleBtn = this.container.querySelector("#table-btn-bulk-toggle");
+		this.genOrderBtn = this.container.querySelector("#table-btn-gen-order");
 
 		this._syncResponsiveLabels();
+		this._syncStickyHeaderOffset();
+
+		if (typeof ResizeObserver !== "undefined" && this.theadEl) {
+			this._theadResizeObserver = new ResizeObserver(this._syncStickyHeaderOffset);
+			this._theadResizeObserver.observe(this.theadEl);
+		}
 
 		if (this.sortToggleEl) {
 			this.sortToggleEl.addEventListener("click", this._handleSortClick);
+		}
+		if (this.bulkToggleBtn) {
+			this.bulkToggleBtn.addEventListener("click", this._handleBulkToggleClick);
+		}
+		if (this.genOrderBtn) {
+			this.genOrderBtn.addEventListener("click", this._handleGenOrderClick);
+		}
+		if (this.tableEl) {
+			this.tableEl.addEventListener("click", this._handleTableClick);
 		}
 		this._isDomBuilt = true;
 	}
@@ -303,6 +403,15 @@ export class TableViewManager {
 		this.tableEl.style.setProperty("--label-vitals", JSON.stringify(colBirthDeath));
 	}
 
+	_syncStickyHeaderOffset() {
+		if (!this.tableEl || !this.theadEl) return;
+		const rect = this.theadEl.getBoundingClientRect ? this.theadEl.getBoundingClientRect() : null;
+		const h = rect ? Math.round(rect.height) : 0;
+		if (h > 0) {
+			this.tableEl.style.setProperty("--geneo-table-thead-h", `${h}px`);
+		}
+	}
+
 	_handleSortClick(e) {
 		const btn = e.target.closest(".table-sort-btn");
 		if (!btn) return;
@@ -311,6 +420,148 @@ export class TableViewManager {
 		if (nextMode === this.sortMode) return;
 
 		this.setSortMode(nextMode, true);
+	}
+
+	_handleTableClick(e) {
+		const groupBtn = e.target.closest(".geneo-table-group-btn");
+		if (!groupBtn) return;
+		const tbody = groupBtn.closest("tbody.geneo-table-group");
+		const keyStr = tbody?.dataset?.genGroup;
+		if (keyStr === undefined) return;
+		this.toggleGroup(keyStr);
+	}
+
+	_handleBulkToggleClick() {
+		if (this.sortMode !== "generations" || this._genGroups.length === 0) return;
+		const allCollapsed = this._areAllGroupsCollapsed();
+		this.setAllGroupsCollapsed(!allCollapsed, true);
+	}
+
+	_handleGenOrderClick() {
+		if (this.sortMode !== "generations" || this._genGroups.length === 0) return;
+		this.setGenOrder(this.genOrder === "oldest" ? "newest" : "oldest", true);
+	}
+
+	setGenOrder(order, announce = false) {
+		if (order !== "oldest" && order !== "newest") return;
+		if (this.genOrder === order) return;
+		this.genOrder = order;
+		this._applyCurrentOrder(announce);
+	}
+
+	_getOrderedGenGroups() {
+		const isNewestFirst = this.genOrder === "newest";
+		return [...this._genGroups].sort((a, b) => {
+			if (a.key === null && b.key === null) return 0;
+			if (a.key === null) return 1;
+			if (b.key === null) return -1;
+			return isNewestFirst ? a.key - b.key : b.key - a.key;
+		});
+	}
+
+	_syncGenOrderState() {
+		if (!this.genOrderBtn) return;
+		const shouldShow = this.sortMode === "generations" && this._genGroups.length > 0;
+		this.genOrderBtn.classList.toggle("hidden", !shouldShow);
+		if (!shouldShow) return;
+
+		const isNewestFirst = this.genOrder === "newest";
+		const label = isNewestFirst
+			? this._t("table.genOrderNewest", "Нові → Давні")
+			: this._t("table.genOrderOldest", "Давні → Нові");
+		const title = isNewestFirst
+			? this._t("table.genOrderTitleNewest", "Порядок поколінь: від найновіших до найдавніших (натисніть, щоб змінити)")
+			: this._t("table.genOrderTitleOldest", "Порядок поколінь: від найдавніших до найновіших (натисніть, щоб змінити)");
+		const iconClass = isNewestFirst ? "ri-sort-asc" : "ri-sort-desc";
+
+		this.genOrderBtn.setAttribute("aria-pressed", isNewestFirst ? "true" : "false");
+		this.genOrderBtn.setAttribute("title", title);
+		this.genOrderBtn.setAttribute("aria-label", title);
+		const iconEl = this.genOrderBtn.querySelector("i");
+		const spanEl = this.genOrderBtn.querySelector("span");
+		if (iconEl) iconEl.className = iconClass;
+		if (spanEl) spanEl.textContent = label;
+	}
+
+	_areAllGroupsCollapsed() {
+		if (this._genGroups.length === 0) return false;
+		for (let i = 0; i < this._genGroups.length; i++) {
+			if (!this._collapsedGroups.has(this._genGroups[i].keyStr)) {
+				return false;
+			}
+		}
+		return true;
+	}
+
+	_applyGroupCollapsedState(group, collapsed, animateExpand = false) {
+		group.tbody.classList.toggle("is-collapsed", collapsed);
+		group.toggleBtn.setAttribute("aria-expanded", collapsed ? "false" : "true");
+
+		if (animateExpand && !collapsed) {
+			group.tbody.classList.remove("is-expanding");
+			// Примусовий reflow для коректного перезапуску анімації
+			void group.tbody.offsetWidth;
+			group.tbody.classList.add("is-expanding");
+			setTimeout(() => {
+				group.tbody.classList.remove("is-expanding");
+			}, 190);
+		} else {
+			group.tbody.classList.remove("is-expanding");
+		}
+	}
+
+	toggleGroup(keyStr) {
+		const group = this._genGroups.find((g) => g.keyStr === String(keyStr));
+		if (!group) return;
+		const nextCollapsed = !this._collapsedGroups.has(group.keyStr);
+		if (nextCollapsed) {
+			this._collapsedGroups.add(group.keyStr);
+		} else {
+			this._collapsedGroups.delete(group.keyStr);
+		}
+		this._applyGroupCollapsedState(group, nextCollapsed, !nextCollapsed);
+		this._syncBulkToggleState();
+	}
+
+	setAllGroupsCollapsed(collapsed, announce = false) {
+		for (let i = 0; i < this._genGroups.length; i++) {
+			const group = this._genGroups[i];
+			const wasCollapsed = this._collapsedGroups.has(group.keyStr);
+			if (collapsed) {
+				this._collapsedGroups.add(group.keyStr);
+			} else {
+				this._collapsedGroups.delete(group.keyStr);
+			}
+			this._applyGroupCollapsedState(group, collapsed, !collapsed && wasCollapsed);
+		}
+		this._syncBulkToggleState();
+
+		if (announce && this.statusEl) {
+			const msg = collapsed
+				? this._t("table.statusAllCollapsed", "Усі покоління згорнуто")
+				: this._t("table.statusAllExpanded", "Усі покоління розгорнуто");
+			this.statusEl.textContent = msg;
+		}
+	}
+
+	_syncBulkToggleState() {
+		if (!this.bulkToggleBtn) return;
+		const shouldShow = this.sortMode === "generations" && this._genGroups.length > 0;
+		this.bulkToggleBtn.classList.toggle("hidden", !shouldShow);
+		if (!shouldShow) return;
+
+		const allCollapsed = this._areAllGroupsCollapsed();
+		const label = allCollapsed
+			? this._t("table.expandAll", "Розгорнути все")
+			: this._t("table.collapseAll", "Згорнути все");
+		const iconClass = allCollapsed ? "ri-expand-up-down-line" : "ri-contract-up-down-line";
+
+		this.bulkToggleBtn.setAttribute("aria-pressed", allCollapsed ? "true" : "false");
+		this.bulkToggleBtn.setAttribute("title", label);
+		const iconEl = this.bulkToggleBtn.querySelector("i");
+		const spanEl = this.bulkToggleBtn.querySelector("span");
+		if (iconEl) iconEl.className = iconClass;
+		if (spanEl) spanEl.textContent = label;
 	}
 
 	_handleLanguageChange() {
@@ -414,20 +665,6 @@ export class TableViewManager {
 				rawSpouses.split(/[;,]+/).forEach((s) => {
 					const cs = cleanValue(s);
 					if (cs) addSpouse(pid, cs);
-				});
-			}
-		}
-
-		const famList = this.engine?.db?.familyList || [];
-		for (let i = 0; i < famList.length; i++) {
-			const f = famList[i];
-			const fid = cleanValue(f[COLUMNS.familyList?.id || "fam_id"] ?? f.fam_id ?? f.id);
-			if (!fid) continue;
-			const rawP = cleanValue(f[COLUMNS.familyList?.parents || "fam_parents"] ?? f.fam_parents);
-			if (rawP) {
-				rawP.split(/[;,]+/).forEach((p) => {
-					const cp = cleanValue(p);
-					if (cp) addParent(fid, cp);
 				});
 			}
 		}
@@ -561,7 +798,7 @@ export class TableViewManager {
 			allowedBranchIds = new Set(lineage.queue.map((x) => String(x).trim()));
 		}
 
-		// 3. Збір усіх унікальних осіб із basic.csv та familyList.csv
+		// 3. Збір усіх унікальних прямих родичів із таблиці basic
 		const seenIds = new Set();
 		const items = [];
 
@@ -572,6 +809,7 @@ export class TableViewManager {
 		const cPat = COLUMNS.basic?.patronymic || "patronymic";
 		const cGen = COLUMNS.basic?.gender || "gender";
 		const cStat = COLUMNS.basic?.status || "status";
+		const cPhoto = COLUMNS.basic?.photo || "photo_id";
 
 		for (let i = 0; i < rawBasic.length; i++) {
 			const row = rawBasic[i];
@@ -584,6 +822,10 @@ export class TableViewManager {
 			const name = cleanValue(row[cName] ?? row.name);
 			const patronymic = cleanValue(row[cPat] ?? row.patronymic);
 			const gender = normalizeGender(row[cGen] ?? row.gender);
+			const rawPhoto =
+				cleanValue(row[cPhoto] ?? row.photo_id ?? row.photo) ||
+				cleanValue(id ? engine.people?.get(id)?.photo : "");
+			const photoUrl = resolveRealPhotoUrl(rawPhoto);
 
 			const bRow = id ? birthMap.get(id) : null;
 			const dRow = id ? deathMap.get(id) : null;
@@ -617,83 +859,13 @@ export class TableViewManager {
 				name,
 				patronymic,
 				gender,
+				photoUrl,
 				birthText,
 				deathText,
 				status,
 				source: "basic",
 				isProfileAllowed,
 				urlIdentifier,
-				generation: null,
-			});
-		}
-
-		const rawFamilyList = Array.isArray(db.familyList) ? db.familyList : [];
-		const fIdCol = COLUMNS.familyList?.id || "fam_id";
-		const fSurCol = COLUMNS.familyList?.surname || "fam_surname";
-		const fNameCol = COLUMNS.familyList?.firstName || "fam_first_name";
-		const fPatCol = COLUMNS.familyList?.patronymic || "fam_patronymic";
-		const fGenCol = COLUMNS.familyList?.gender || "fam_gender";
-		const fBDateCol = COLUMNS.familyList?.birthDate || "fam_birth_date";
-		const fBPlaceCol = COLUMNS.familyList?.birthPlace || "fam_birth_place";
-		const fDDateCol = COLUMNS.familyList?.deathDate || "fam_death_date";
-		const fDPlaceCol = COLUMNS.familyList?.deathPlace || "fam_death_place";
-		const fParentsCol = COLUMNS.familyList?.parents || "fam_parents";
-		const fStatCol = COLUMNS.familyList?.status || "fam_status";
-
-		for (let i = 0; i < rawFamilyList.length; i++) {
-			const row = rawFamilyList[i];
-			const id = cleanValue(row[fIdCol] ?? row.fam_id ?? row.id);
-			if (id && seenIds.has(id)) continue;
-
-			if (allowedBranchIds) {
-				const parentIds = cleanValue(row[fParentsCol] ?? row.fam_parents)
-					.split(/[;,]+/)
-					.map((s) => s.trim())
-					.filter(Boolean);
-				const baseMatch = id.match(/^f?(\d+)/i);
-				const inBranch =
-					(id && allowedBranchIds.has(id)) ||
-					parentIds.some((p) => allowedBranchIds.has(p)) ||
-					(baseMatch && allowedBranchIds.has(baseMatch[1]));
-				if (!inBranch) continue;
-			}
-			if (id) seenIds.add(id);
-
-			const surname = cleanValue(row[fSurCol] ?? row.fam_surname ?? row.surname);
-			const name = cleanValue(row[fNameCol] ?? row.fam_first_name ?? row.name);
-			const patronymic = cleanValue(row[fPatCol] ?? row.fam_patronymic ?? row.patronymic);
-			const gender = normalizeGender(row[fGenCol] ?? row.fam_gender ?? row.gender);
-
-			const birthText = combineDateAndPlace(
-				cleanValue(row[fBDateCol] ?? row.fam_birth_date),
-				cleanValue(row[fBPlaceCol] ?? row.fam_birth_place),
-			);
-			const deathText = combineDateAndPlace(
-				cleanValue(row[fDDateCol] ?? row.fam_death_date),
-				cleanValue(row[fDPlaceCol] ?? row.fam_death_place),
-			);
-
-			const status = resolveStatus(
-				row[fStatCol] ?? row.fam_status ?? row.status,
-				row.fam_confirmations || row.fam_sources || "",
-				false,
-			);
-
-			items.push({
-				key: id || `row_${items.length + 1}`,
-				id,
-				indexDisplay: id || String(items.length + 1),
-				hasExplicitIndex: Boolean(id),
-				surname,
-				name,
-				patronymic,
-				gender,
-				birthText,
-				deathText,
-				status,
-				source: "familyList",
-				isProfileAllowed: false,
-				urlIdentifier: id,
 				generation: null,
 			});
 		}
@@ -711,7 +883,7 @@ export class TableViewManager {
 
 	_createPersonRowElement(item) {
 		const tr = document.createElement("tr");
-		tr.className = "table-person-row";
+		tr.className = "table-person-row geneo-table-row";
 		tr.dataset.key = item.key;
 		tr.dataset.status = item.status || "confirmed";
 		if (!item.hasExplicitIndex) {
@@ -733,38 +905,67 @@ export class TableViewManager {
 		const givenParts = [item.name, item.patronymic].filter(Boolean).join(" ");
 		const unknownLabel = this._t("common.unknown", "Невідомо");
 
-		let nameInnerHtml = `<span class="table-gender-dot table-gender-dot--${genderCode}" aria-hidden="true"></span>`;
-		if (item.surname && givenParts) {
-			nameInnerHtml += `<span class="table-person-surname">${escapeHtml(item.surname)}</span> <span class="table-person-given">${escapeHtml(givenParts)}</span>`;
-		} else if (item.surname) {
-			nameInnerHtml += `<span class="table-person-surname">${escapeHtml(item.surname)}</span>`;
-		} else if (givenParts) {
-			nameInnerHtml += `<span class="table-person-given">${escapeHtml(givenParts)}</span>`;
+		let nameHolder;
+		if (item.id && item.isProfileAllowed) {
+			nameHolder = document.createElement("a");
+			nameHolder.className = "table-person-link";
+			nameHolder.href = `?id=${encodeURIComponent(item.urlIdentifier)}&view=profile`;
+		} else if (item.id) {
+			nameHolder = document.createElement("a");
+			nameHolder.className = "table-person-link js-open-person-popup";
+			nameHolder.href = "#";
+			nameHolder.dataset.id = item.id;
+			nameHolder.dataset.source = item.source;
+			nameHolder.addEventListener("click", (ev) => ev.preventDefault());
 		} else {
-			nameInnerHtml += `<span class="table-person-given">${escapeHtml(unknownLabel)}</span>`;
+			nameHolder = document.createElement("span");
+			nameHolder.className = "table-person-link";
 		}
 
-		if (item.id && item.isProfileAllowed) {
-			const link = document.createElement("a");
-			link.className = "table-person-link";
-			link.href = `?id=${encodeURIComponent(item.urlIdentifier)}&view=profile`;
-			link.innerHTML = nameInnerHtml;
-			thName.appendChild(link);
-		} else if (item.id) {
-			const btn = document.createElement("a");
-			btn.className = "table-person-link js-open-person-popup";
-			btn.href = "#";
-			btn.dataset.id = item.id;
-			btn.dataset.source = item.source;
-			btn.addEventListener("click", (ev) => ev.preventDefault());
-			btn.innerHTML = nameInnerHtml;
-			thName.appendChild(btn);
+		const createFallbackAvatar = () => {
+			const fallback = document.createElement("span");
+			fallback.className = `table-person-avatar table-person-avatar--fallback table-person-avatar--${genderCode}`;
+			fallback.setAttribute("aria-hidden", "true");
+			fallback.textContent = getPersonInitials(item.surname, item.name, item.patronymic);
+			return fallback;
+		};
+
+		if (item.photoUrl) {
+			const avatar = document.createElement("img");
+			avatar.className = `table-person-avatar table-person-avatar--${genderCode}`;
+			avatar.src = item.photoUrl;
+			avatar.alt = "";
+			avatar.width = 28;
+			avatar.height = 28;
+			avatar.loading = "lazy";
+			avatar.decoding = "async";
+			avatar.referrerPolicy = "no-referrer";
+			avatar.addEventListener(
+				"error",
+				() => {
+					avatar.replaceWith(createFallbackAvatar());
+				},
+				{ once: true },
+			);
+			nameHolder.appendChild(avatar);
 		} else {
-			const span = document.createElement("span");
-			span.className = "table-person-link";
-			span.innerHTML = nameInnerHtml;
-			thName.appendChild(span);
+			nameHolder.appendChild(createFallbackAvatar());
 		}
+
+		const nameText = document.createElement("span");
+		nameText.className = "table-person-name-text";
+		if (item.surname && givenParts) {
+			nameText.innerHTML = `<span class="table-person-surname">${escapeHtml(item.surname)}</span> <span class="table-person-given">${escapeHtml(givenParts)}</span>`;
+		} else if (item.surname) {
+			nameText.innerHTML = `<span class="table-person-surname">${escapeHtml(item.surname)}</span>`;
+		} else if (givenParts) {
+			nameText.innerHTML = `<span class="table-person-given">${escapeHtml(givenParts)}</span>`;
+		} else {
+			nameText.innerHTML = `<span class="table-person-given">${escapeHtml(unknownLabel)}</span>`;
+		}
+
+		nameHolder.appendChild(nameText);
+		thName.appendChild(nameHolder);
 
 		const tdVitals = document.createElement("td");
 		tdVitals.className = "table-cell-vitals";
@@ -794,33 +995,56 @@ export class TableViewManager {
 		return tr;
 	}
 
-	_createGenHeaderRowElement(gen, count) {
-		const tr = document.createElement("tr");
-		tr.className = "table-gen-header-row";
-		tr.dataset.genGroup = gen === null ? "unknown" : String(gen);
+	_createGenGroup(gen, rows) {
+		const keyStr = gen === null ? "unknown" : String(gen);
+		const isCollapsed = this._collapsedGroups.has(keyStr);
+
+		const tbody = document.createElement("tbody");
+		tbody.className = isCollapsed ? "geneo-table-group is-collapsed" : "geneo-table-group";
+		tbody.dataset.genGroup = keyStr;
+
+		const headerRow = document.createElement("tr");
+		headerRow.className = "table-gen-header-row geneo-table-group-row";
+		headerRow.dataset.genGroup = keyStr;
 
 		const th = document.createElement("th");
 		th.colSpan = 3;
 		th.scope = "colgroup";
+
 		const label = formatGenerationHeaderLabel(gen);
-		th.innerHTML = `
-			<div class="table-gen-header-content">
-				<span class="table-gen-header-title">
-					<span class="table-gen-header-dot" aria-hidden="true"></span>
-					<span>${escapeHtml(label)}</span>
-				</span>
-				<span class="table-gen-header-count">${count}</span>
-			</div>
+		const toggleBtn = document.createElement("button");
+		toggleBtn.type = "button";
+		toggleBtn.className = "geneo-table-group-btn";
+		toggleBtn.setAttribute("aria-expanded", isCollapsed ? "false" : "true");
+		toggleBtn.innerHTML = `
+			<span class="geneo-table-group-title">
+				<i class="ri-arrow-down-s-line geneo-table-chevron" aria-hidden="true"></i>
+				<span>${escapeHtml(label)}</span>
+			</span>
+			<span class="geneo-table-count-badge">${rows.length}</span>
 		`;
 
-		tr.appendChild(th);
-		return tr;
+		th.appendChild(toggleBtn);
+		headerRow.appendChild(th);
+		tbody.appendChild(headerRow);
+
+		return { key: gen, keyStr, tbody, headerRow, toggleBtn, rows };
+	}
+
+	_clearTableGroups() {
+		for (let i = 0; i < this._genGroups.length; i++) {
+			this._genGroups[i].tbody.remove();
+		}
+		this._genGroups = [];
+		if (this.flatTbodyEl) {
+			this.flatTbodyEl.innerHTML = "";
+		}
 	}
 
 	_prepareRowsAndOrders() {
+		this._clearTableGroups();
 		this._records = this._buildDataset();
 		this._rowMap.clear();
-		this._genHeaderMap.clear();
 		this._hasFallbackIndex = false;
 
 		// 1. Попередньо створюємо DOM-рядки для кожної особи
@@ -830,7 +1054,7 @@ export class TableViewManager {
 			this._rowMap.set(item.key, this._createPersonRowElement(item));
 		}
 
-		// 2. Порядок за поколіннями (від найдавніших до найновіших)
+		// 2. Групи за поколіннями (від найдавніших до найновіших) — кожне покоління у власному <tbody>
 		const groupsMap = new Map();
 		for (let i = 0; i < this._records.length; i++) {
 			const item = this._records[i];
@@ -846,20 +1070,30 @@ export class TableViewManager {
 			return b - a; // Найбільше число покоління = найдавніші предки -> до найновіших (0, -1...)
 		});
 
-		this._genOrder = [];
+		const validKeyStrs = new Set();
+		this._genGroups = [];
 		for (let g = 0; g < sortedGenKeys.length; g++) {
 			const genKey = sortedGenKeys[g];
 			const groupItems = groupsMap.get(genKey);
 			groupItems.sort((a, b) => compareGenealogicalIndex(a.indexDisplay, b.indexDisplay));
 
-			const headerRow = this._createGenHeaderRowElement(genKey, groupItems.length);
-			this._genHeaderMap.set(genKey, headerRow);
-			this._genOrder.push(headerRow);
-
+			const groupRows = new Array(groupItems.length);
 			for (let j = 0; j < groupItems.length; j++) {
-				this._genOrder.push(this._rowMap.get(groupItems[j].key));
+				groupRows[j] = this._rowMap.get(groupItems[j].key);
+			}
+
+			const groupObj = this._createGenGroup(genKey, groupRows);
+			validKeyStrs.add(groupObj.keyStr);
+			this._genGroups.push(groupObj);
+			if (this.tableEl) {
+				this.tableEl.appendChild(groupObj.tbody);
 			}
 		}
+
+		// Очищуємо збережені ключі згорнутих поколінь, яких більше немає в наборі
+		this._collapsedGroups.forEach((k) => {
+			if (!validKeyStrs.has(k)) this._collapsedGroups.delete(k);
+		});
 
 		// 3. Плоский алфавітний порядок за прізвищем (locale-aware кириличне сортування)
 		const alphaItems = [...this._records].sort((a, b) => {
@@ -888,12 +1122,15 @@ export class TableViewManager {
 	}
 
 	_applyCurrentOrder(announce = false) {
-		if (!this.tbodyEl) return;
+		if (!this.tableEl || !this.flatTbodyEl) return;
 
 		if (this._records.length === 0) {
 			const emptyText = this._t("table.empty", "Немає записів для відображення");
-			this.tbodyEl.innerHTML = `<tr><td colspan="3" class="table-empty-state">${escapeHtml(emptyText)}</td></tr>`;
+			this.flatTbodyEl.classList.remove("hidden");
+			this.flatTbodyEl.innerHTML = `<tr><td colspan="3" class="geneo-table-empty">${escapeHtml(emptyText)}</td></tr>`;
 			if (this.countEl) this.countEl.textContent = "0";
+			this._syncBulkToggleState();
+			this._syncGenOrderState();
 			return;
 		}
 
@@ -902,13 +1139,12 @@ export class TableViewManager {
 		}
 
 		if (this.sortMode === "alphabetical") {
-			// Видаляємо заголовки поколінь із tbody, а рядки осіб переставляємо наявними вузлами
-			this._genHeaderMap.forEach((headerRow) => {
-				if (headerRow.parentNode === this.tbodyEl) {
-					headerRow.remove();
-				}
-			});
-			reorderNodes(this.tbodyEl, this._alphaOrder);
+			// Ховаємо згруповані tbody, а рядки осіб переносимо в один плоский tbody без перестворення DOM
+			for (let i = 0; i < this._genGroups.length; i++) {
+				this._genGroups[i].tbody.classList.add("hidden");
+			}
+			this.flatTbodyEl.classList.remove("hidden");
+			reorderNodes(this.flatTbodyEl, this._alphaOrder);
 
 			if (this._hasFallbackIndex) {
 				for (let i = 0; i < this._alphaOrder.length; i++) {
@@ -920,13 +1156,27 @@ export class TableViewManager {
 				}
 			}
 		} else {
-			reorderNodes(this.tbodyEl, this._genOrder);
+			this.flatTbodyEl.classList.add("hidden");
+			const orderedGroups = this._getOrderedGenGroups();
+			reorderNodes(
+				this.tableEl,
+				orderedGroups.map((g) => g.tbody),
+			);
 
-			if (this._hasFallbackIndex) {
-				let seq = 1;
-				for (let i = 0; i < this._genOrder.length; i++) {
-					const row = this._genOrder[i];
-					if (row.classList.contains("table-person-row")) {
+			let seq = 1;
+			for (let g = 0; g < orderedGroups.length; g++) {
+				const group = orderedGroups[g];
+				group.tbody.classList.remove("hidden");
+				if (group.rows.length > 0 && group.rows[0].parentNode !== group.tbody) {
+					reorderNodes(group.tbody, [group.headerRow, ...group.rows]);
+				}
+
+				const isCollapsed = this._collapsedGroups.has(group.keyStr);
+				this._applyGroupCollapsedState(group, isCollapsed, false);
+
+				if (this._hasFallbackIndex) {
+					for (let j = 0; j < group.rows.length; j++) {
+						const row = group.rows[j];
 						if (row.dataset.fallbackIndex === "1") {
 							const idxCell = row.querySelector(".table-cell-index");
 							if (idxCell) idxCell.textContent = String(seq);
@@ -937,12 +1187,23 @@ export class TableViewManager {
 			}
 		}
 
+		this._syncBulkToggleState();
+		this._syncGenOrderState();
+		this._syncStickyHeaderOffset();
+
 		if (announce && this.statusEl) {
-			const key = this.sortMode === "alphabetical" ? "table.statusAlpha" : "table.statusGrouped";
-			const fallback =
-				this.sortMode === "alphabetical"
-					? `Відсортовано за алфавітом (прізвище), ${this._records.length} осіб`
-					: `Згруповано за поколіннями (від найдавніших до найновіших), ${this._records.length} осіб`;
+			let key;
+			let fallback;
+			if (this.sortMode === "alphabetical") {
+				key = "table.statusAlpha";
+				fallback = `Відсортовано за алфавітом (прізвище), ${this._records.length} осіб`;
+			} else if (this.genOrder === "newest") {
+				key = "table.statusGroupedNewest";
+				fallback = `Згруповано за поколіннями (від найновіших до найдавніших), ${this._records.length} осіб`;
+			} else {
+				key = "table.statusGrouped";
+				fallback = `Згруповано за поколіннями (від найдавніших до найновіших), ${this._records.length} осіб`;
+			}
 			this.statusEl.textContent = this._t(key, fallback, { count: this._records.length });
 		}
 	}
@@ -960,23 +1221,38 @@ export class TableViewManager {
 		}
 
 		const basicLen = this.engine?.db?.basic?.length || 0;
-		const famLen = this.engine?.db?.familyList?.length || 0;
-		const sig = `${i18n.lang}:${this.lineageMode}:${basicLen}:${famLen}`;
+		const sig = `${i18n.lang}:${this.lineageMode}:${basicLen}`;
 
 		if (this._datasetSignature !== sig) {
 			this._datasetSignature = sig;
-			if (this.tbodyEl) this.tbodyEl.innerHTML = "";
 			this._prepareRowsAndOrders();
 			this._applyCurrentOrder(false);
+		} else {
+			this._syncStickyHeaderOffset();
 		}
 	}
 
 	destroy() {
 		document.removeEventListener("i18n:languageChanged", this._handleLanguageChange);
+		window.removeEventListener("resize", this._syncStickyHeaderOffset);
+		if (this._theadResizeObserver) {
+			this._theadResizeObserver.disconnect();
+			this._theadResizeObserver = null;
+		}
 		if (this.sortToggleEl) {
 			this.sortToggleEl.removeEventListener("click", this._handleSortClick);
 		}
+		if (this.bulkToggleBtn) {
+			this.bulkToggleBtn.removeEventListener("click", this._handleBulkToggleClick);
+		}
+		if (this.genOrderBtn) {
+			this.genOrderBtn.removeEventListener("click", this._handleGenOrderClick);
+		}
+		if (this.tableEl) {
+			this.tableEl.removeEventListener("click", this._handleTableClick);
+		}
+		this._clearTableGroups();
 		this._rowMap.clear();
-		this._genHeaderMap.clear();
+		this._collapsedGroups.clear();
 	}
 }

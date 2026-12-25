@@ -1,4 +1,5 @@
 /* ./css/components/table/table-view.css */
+/* Спільні базові стилі таблиць, скролбару та секційних заголовків див. у css/components/shared/table.css */
 
 /* ==========================================================================
    1. ГОЛОВНИЙ КОНТЕЙНЕР ТАБЛИЦІ РОДУ (TABLE VIEW)
@@ -30,22 +31,6 @@
 	gap: var(--spacing-md);
 }
 
-/* ==========================================================================
-   2. ПАНЕЛЬ ЗАГОЛОВКА ТА ПЕРЕМИКАЧА СОРТУВАННЯ
-   ========================================================================== */
-.table-view-toolbar {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	justify-content: space-between;
-	gap: var(--spacing-sm) var(--spacing-md);
-	padding: 12px 16px;
-	background: var(--color-bg-card);
-	border: 1px solid var(--color-border);
-	border-radius: var(--radius-lg);
-	box-shadow: var(--shadow-sm);
-}
-
 .table-view-heading {
 	display: flex;
 	align-items: center;
@@ -75,213 +60,47 @@
 	white-space: nowrap;
 }
 
-.table-sort-toggle {
-	display: inline-flex;
-	align-items: center;
-	gap: 4px;
-	padding: 3px;
-	background: var(--color-bg-muted);
-	border: 1px solid var(--color-border);
-	border-radius: var(--radius-full);
+:root.theme-dark .table-view-count {
+	color: #93c5fd;
+	background: rgba(59, 130, 246, 0.18);
 }
 
-.table-sort-btn {
-	display: inline-flex;
-	align-items: center;
-	gap: 6px;
-	padding: 6px 14px;
-	font-family: var(--font-family-base);
-	font-size: var(--font-size-xs);
-	font-weight: 600;
-	color: var(--color-text-muted);
-	background: transparent;
-	border: 1px solid transparent;
-	border-radius: var(--radius-full);
-	cursor: pointer;
-	white-space: nowrap;
-	transition:
-		background-color var(--transition-fast),
-		color var(--transition-fast),
-		box-shadow var(--transition-fast);
-}
-
-.table-sort-btn:hover {
-	color: var(--color-text-main);
-	background: var(--color-bg-hover);
-}
-
-.table-sort-btn:focus-visible {
-	outline: 2px solid var(--color-primary);
-	outline-offset: 2px;
-}
-
-.table-sort-btn.active {
-	color: var(--color-text-inverse);
-	background: var(--color-primary);
-	border-color: var(--color-primary);
-	box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
-}
-
-.table-sort-btn i {
-	font-size: 14px;
-	line-height: 1;
-}
-
-/* Visually hidden live status region & caption */
-.table-visually-hidden {
-	position: absolute;
-	width: 1px;
-	height: 1px;
-	padding: 0;
-	margin: -1px;
-	overflow: hidden;
-	clip-path: inset(50%);
-	white-space: nowrap;
-	border: 0;
+.table-view .geneo-table-wrapper {
+	max-block-size: calc(100dvh - 156px);
 }
 
 /* ==========================================================================
-   3. КОНТЕЙНЕР ТАБЛИЦІ ТА СЕМАНТИЧНА ТАБЛИЦЯ
+   2. КОЛОНКИ ТА ТИПОГРАФІКА ТАБЛИЦІ РОДУ
    ========================================================================== */
-.geneo-table-wrapper {
-	position: relative;
-	width: 100%;
-	max-block-size: calc(100dvh - 156px);
-	overflow: auto;
-	background: var(--color-bg-card);
-	border: 1px solid var(--color-border);
-	border-radius: var(--radius-lg);
-	box-shadow: var(--shadow-sm);
-	container-type: inline-size;
-	scrollbar-width: thin;
-}
-
-.geneo-table-wrapper:focus-visible {
-	outline: 2px solid var(--color-primary);
-	outline-offset: 2px;
-}
-
-.geneo-table {
-	width: 100%;
-	border-collapse: separate;
-	border-spacing: 0;
-	font-family: var(--font-family-base);
-	font-size: var(--font-size-sm);
-	line-height: var(--line-height-base);
-	text-align: left;
-}
-
-.geneo-table thead {
-	position: sticky;
-	inset-block-start: 0;
-	z-index: 3;
-}
-
-.geneo-table thead th {
-	padding: 12px 14px;
-	font-size: var(--font-size-xs);
-	font-weight: 700;
-	text-transform: uppercase;
-	letter-spacing: 0.04em;
-	color: var(--color-text-muted);
-	background: var(--color-bg-subtle);
-	border-bottom: 1px solid var(--color-border);
-	white-space: nowrap;
-}
-
-.geneo-table thead th.table-col-index {
+.table-view .geneo-table thead th.table-col-index {
 	width: 136px;
 }
 
-.geneo-table thead th.table-col-name {
+.table-view .geneo-table thead th.table-col-name {
 	width: 44%;
 }
 
-.geneo-table thead th.table-col-vitals {
+.table-view .geneo-table thead th.table-col-vitals {
 	width: auto;
 }
 
-/* ==========================================================================
-   4. СЕКЦІЙНІ ЗАГОЛОВКИ ПОКОЛІНЬ
-   ========================================================================== */
-.table-gen-header-row th {
-	padding: 9px 14px;
-	background: var(--color-bg-muted);
-	border-top: 1px solid var(--color-border);
-	border-bottom: 1px solid var(--color-border);
-	color: var(--color-text-main);
-	font-weight: 700;
-	font-size: var(--font-size-xs);
-	letter-spacing: 0.02em;
-}
-
-.geneo-table tbody tr:first-child.table-gen-header-row th {
-	border-top: none;
-}
-
-.table-gen-header-content {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	gap: 8px;
-}
-
-.table-gen-header-title {
-	display: inline-flex;
-	align-items: center;
-	gap: 8px;
-}
-
-.table-gen-header-dot {
-	width: 7px;
-	height: 7px;
-	border-radius: var(--radius-full);
-	background: var(--color-primary);
-	flex-shrink: 0;
-}
-
-.table-gen-header-count {
-	font-size: 11px;
-	font-weight: 600;
-	font-variant-numeric: tabular-nums;
-	color: var(--color-text-meta);
-	padding: 1px 8px;
-	border-radius: var(--radius-full);
-	background: var(--color-bg-card);
-	border: 1px solid var(--color-border);
-}
-
-/* ==========================================================================
-   5. РЯДКИ ОСІБ
-   ========================================================================== */
 .table-person-row {
 	content-visibility: auto;
 	contain-intrinsic-block-size: 46px;
 }
 
-.table-person-row th,
-.table-person-row td {
-	padding: 10px 14px;
-	border-bottom: 1px solid var(--color-border-light);
-	vertical-align: middle;
-}
-
-.table-person-row:hover th,
-.table-person-row:hover td {
-	background: var(--color-bg-hover);
-}
-
 .table-cell-index {
 	font-family: var(--font-mono);
 	font-size: var(--font-size-xs);
-	font-weight: 600;
+	font-weight: 500;
 	font-variant-numeric: tabular-nums;
 	color: var(--color-text-meta);
 	white-space: nowrap;
 }
 
+/* Однакова насиченість для прізвища, імені та по батькові */
 .table-cell-name {
-	font-weight: 400;
+	font-weight: 500;
 	color: var(--color-text-main);
 }
 
@@ -289,9 +108,9 @@
 	color: var(--color-text-main);
 	text-decoration: none;
 	display: inline-flex;
-	align-items: baseline;
-	flex-wrap: wrap;
-	gap: 0 5px;
+	align-items: center;
+	gap: 9px;
+	font-weight: 500;
 	cursor: pointer;
 	transition: color var(--transition-fast);
 }
@@ -299,38 +118,82 @@
 .table-person-link:hover,
 .table-person-link:focus-visible {
 	color: var(--color-primary);
+}
+
+.table-person-link:hover .table-person-name-text,
+.table-person-link:focus-visible .table-person-name-text {
 	text-decoration: underline;
 	text-underline-offset: 3px;
 }
 
-.table-person-surname {
-	font-weight: 700;
+.table-person-name-text {
+	display: inline;
+	min-width: 0;
 }
 
+.table-person-surname,
 .table-person-given {
-	font-weight: 400;
+	font-weight: 500;
 }
 
-.table-gender-dot {
-	display: inline-block;
-	width: 7px;
-	height: 7px;
+.table-person-avatar {
+	width: 28px;
+	height: 28px;
 	border-radius: var(--radius-full);
-	margin-inline-end: 7px;
-	vertical-align: middle;
+	object-fit: cover;
+	object-position: center 20%;
 	flex-shrink: 0;
+	background-color: var(--color-bg-muted);
+	border: 1.5px solid var(--table-border);
+	box-sizing: border-box;
+	transition: border-color var(--transition-fast);
 }
 
-.table-gender-dot--m {
-	background-color: #3b82f6;
+.table-person-avatar--m {
+	border-color: rgba(59, 130, 246, 0.45);
 }
 
-.table-gender-dot--f {
-	background-color: #ec4899;
+.table-person-avatar--f {
+	border-color: rgba(236, 72, 153, 0.45);
 }
 
-.table-gender-dot--u {
-	background-color: var(--color-text-meta);
+.table-person-link:hover .table-person-avatar,
+.table-person-link:focus-visible .table-person-avatar {
+	border-color: var(--color-primary);
+}
+
+.table-person-avatar--fallback {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1;
+	letter-spacing: 0.02em;
+	text-transform: uppercase;
+	user-select: none;
+	color: var(--color-text-muted);
+	background-color: var(--color-bg-muted);
+}
+
+.table-person-avatar--fallback.table-person-avatar--m {
+	background-color: rgba(59, 130, 246, 0.14);
+	color: #2563eb;
+}
+
+.table-person-avatar--fallback.table-person-avatar--f {
+	background-color: rgba(236, 72, 153, 0.14);
+	color: #db2777;
+}
+
+:root.theme-dark .table-person-avatar--fallback.table-person-avatar--m {
+	background-color: rgba(59, 130, 246, 0.18);
+	color: #93c5fd;
+}
+
+:root.theme-dark .table-person-avatar--fallback.table-person-avatar--f {
+	background-color: rgba(236, 72, 153, 0.18);
+	color: #f9a8d4;
 }
 
 .table-cell-vitals {
@@ -355,7 +218,7 @@
 	display: inline-block;
 	min-width: 16px;
 	font-size: 11px;
-	font-weight: 700;
+	font-weight: 600;
 	color: var(--color-text-meta);
 	text-transform: lowercase;
 	flex-shrink: 0;
@@ -371,73 +234,61 @@
 	opacity: 0.65;
 }
 
-.table-empty-state {
-	padding: 40px 16px;
-	text-align: center;
-	color: var(--color-text-muted);
-	font-size: var(--font-size-sm);
-}
-
 /* ==========================================================================
-   6. ТЕМНА ТЕМА
-   ========================================================================== */
-:root.theme-dark .table-view-count {
-	color: #93c5fd;
-	background: rgba(59, 130, 246, 0.18);
-}
-
-:root.theme-dark .table-gen-header-row th {
-	background: rgba(30, 41, 59, 0.85);
-}
-
-:root.theme-dark .table-sort-btn.active {
-	box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
-}
-
-/* ==========================================================================
-   7. АДАПТИВНІСТЬ (CONTAINER QUERIES & MOBILE)
+   3. АДАПТИВНІСТЬ (CONTAINER QUERIES & MOBILE)
    ========================================================================== */
 @container (width < 600px) {
-	.geneo-table,
-	.geneo-table thead,
-	.geneo-table tbody,
-	.geneo-table tr,
-	.geneo-table th,
-	.geneo-table td {
+	.table-view .geneo-table,
+	.table-view .geneo-table thead,
+	.table-view .geneo-table tbody,
+	.table-view .geneo-table tr,
+	.table-view .geneo-table th,
+	.table-view .geneo-table td {
 		display: block;
 	}
 
-	.geneo-table thead {
+	.table-view .geneo-table tbody.hidden {
+		display: none !important;
+	}
+
+	.table-view .geneo-table thead {
 		display: none;
 	}
 
-	.table-gen-header-row th {
+	.table-view .geneo-table-group-row {
+		position: sticky;
+		inset-block-start: 0;
+		z-index: 3;
+	}
+
+	.table-view .geneo-table-group-row th {
+		position: static;
 		width: 100%;
 		box-sizing: border-box;
 	}
 
-	.table-person-row {
+	.table-view .table-person-row {
 		padding: 10px 12px;
-		border-bottom: 1px solid var(--color-border);
+		border-bottom: 1px solid var(--table-border);
 	}
 
-	.table-person-row th,
-	.table-person-row td {
+	.table-view .table-person-row th,
+	.table-view .table-person-row td {
 		padding: 3px 0;
 		border-bottom: none;
 		width: 100%;
 		box-sizing: border-box;
 	}
 
-	.table-person-row:hover th,
-	.table-person-row:hover td {
+	.table-view .table-person-row:hover th,
+	.table-view .table-person-row:hover td {
 		background: transparent;
 	}
 
 	.table-cell-index::before {
 		content: var(--label-index) ": ";
 		font-family: var(--font-family-base);
-		font-weight: 600;
+		font-weight: 500;
 		color: var(--color-text-meta);
 	}
 
@@ -462,22 +313,27 @@
 		padding: 60px var(--spacing-sm) 80px;
 	}
 
-	.table-view-toolbar {
+	.table-view .geneo-table-toolbar {
 		padding: 10px 12px;
 	}
 
-	.table-sort-toggle {
+	.table-view .geneo-table-controls {
 		width: 100%;
+		justify-content: space-between;
 	}
 
-	.table-sort-btn {
+	.table-view .geneo-table-segmented {
+		flex: 1 1 auto;
+	}
+
+	.table-view .geneo-table-segmented .geneo-table-pill-btn {
 		flex: 1;
 		justify-content: center;
 		padding: 7px 10px;
 	}
 
-	.geneo-table-wrapper {
-		max-block-size: calc(100dvh - 180px);
+	.table-view .geneo-table-wrapper {
+		max-block-size: calc(100dvh - 196px);
 	}
 }
 
@@ -488,11 +344,11 @@
 		background: #ffffff;
 	}
 
-	.table-sort-toggle {
+	.table-view .geneo-table-controls {
 		display: none;
 	}
 
-	.geneo-table-wrapper {
+	.table-view .geneo-table-wrapper {
 		max-block-size: none;
 		overflow: visible;
 		border: none;

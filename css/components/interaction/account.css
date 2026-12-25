@@ -254,6 +254,7 @@ input[type="file"].hidden-file-input {
 	flex-shrink: 0 !important;
 	min-height: 48px;
 	scrollbar-width: thin;
+	scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 	scroll-behavior: smooth;
 	scroll-padding: 0 1rem;
 	-webkit-overflow-scrolling: touch;
@@ -728,22 +729,13 @@ select.form-input {
 }
 
 .shared-users-table {
-	border: 1px solid var(--color-border);
-	border-radius: 10px;
-	overflow: hidden;
+	width: 100%;
 }
 
 .shared-user-row {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	padding: 10px 14px;
-	border-bottom: 1px solid var(--color-border);
-	background: var(--color-bg-card);
-}
-
-.shared-user-row:last-child {
-	border-bottom: none;
 }
 
 .shared-user-info {
@@ -998,6 +990,7 @@ select.form-input {
 	margin: auto;
 	animation: modalSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 	scrollbar-width: thin;
+	scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 .welcome-hero-icon {

@@ -501,6 +501,14 @@
         "colBirthDeath": "Birth & Death Dates and Places",
         "sortByGeneration": "By Generation",
         "sortAlphabetical": "Alphabetical",
+        "collapseAll": "Collapse all",
+        "expandAll": "Expand all",
+        "genOrderOldest": "Oldest → Newest",
+        "genOrderNewest": "Newest → Oldest",
+        "genOrderTitleOldest": "Generation order: oldest to newest (click to reverse)",
+        "genOrderTitleNewest": "Generation order: newest to oldest (click to reverse)",
+        "statusAllCollapsed": "All generations collapsed",
+        "statusAllExpanded": "All generations expanded",
         "generationPrefix": "Generation",
         "proband": "Proband",
         "parents": "Parents",
@@ -512,6 +520,7 @@
         "diedShort": "d.",
         "empty": "No records to display",
         "statusGrouped": "Grouped by generation (oldest to newest), {count} people",
+        "statusGroupedNewest": "Grouped by generation (newest to oldest), {count} people",
         "statusAlpha": "Sorted alphabetically by surname, {count} people"
     }
 }

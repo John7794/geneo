@@ -876,11 +876,11 @@ export class AccountModalManager {
 				const esc = (v) => String(v || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 				listContainer.innerHTML = `
-					<div class="shared-users-table">
+					<div class="shared-users-table geneo-table-surface">
 						${shares
 							.map(
 								(s) => `
-							<div class="shared-user-row">
+							<div class="shared-user-row geneo-table-row">
 								<div class="shared-user-info">
 									<i class="ri-mail-line"></i>
 									<span>${esc(s.email)}</span>

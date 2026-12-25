@@ -109,6 +109,7 @@ body.has-open-popup #mobile-menu-btn {
 	flex-direction: column;
 	gap: 10px;
 	scrollbar-width: thin;
+	scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
 }
 
 .mobile-menu-section {

@@ -286,6 +286,12 @@
 	overflow-y: auto;
 	overscroll-behavior: contain;
 	flex: 1;
+	scrollbar-width: thin;
+	scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+
+.map-popup-body:hover {
+	scrollbar-color: var(--scrollbar-thumb-hover) var(--scrollbar-track);
 }
 
 .map-popup-load-actions {
@@ -380,32 +386,41 @@
 .map-popup-people-list {
 	display: flex;
 	flex-direction: column;
-	gap: 6px;
+	background: var(--table-surface-bg);
+	border: 1px solid var(--table-border);
+	border-radius: var(--radius-md);
+	overflow: hidden;
 }
 
 .map-popup-person-item {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	padding: 6px 8px;
-	border-radius: 8px;
-	background: var(--color-bg-subtle, rgba(0, 0, 0, 0.03));
+	gap: 8px;
+	padding: 8px 10px;
+	background: var(--table-surface-bg);
+	border-bottom: 1px solid var(--table-row-border);
 	cursor: pointer;
-	transition: background 0.15s ease;
+	transition: background-color var(--transition-fast);
+}
+
+.map-popup-person-item:last-child {
+	border-bottom: none;
 }
 
 .map-popup-person-item:hover {
-	background: var(--color-primary-light, rgba(37, 99, 235, 0.1));
+	background: var(--table-row-hover);
 }
 
 .map-popup-person-name {
 	font-size: 13px;
-	font-weight: 600;
+	font-weight: 500;
 	color: var(--color-text-main);
 }
 
 .map-popup-person-event {
 	font-size: 11px;
+	font-variant-numeric: tabular-nums;
 	color: var(--color-text-muted);
 }
 

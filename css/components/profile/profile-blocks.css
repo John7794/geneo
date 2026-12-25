@@ -4,12 +4,10 @@
    1. КОНТЕЙНЕР БЛОКУ
    ========================================== */
 .profile-block {
-	background-color: var(
-		--color-bg-card,
-		transparent
-	); /* Трохи прозоріший/темніший фон */
-	border-radius: var(--radius-md);
-	border: 1px solid var(--color-border);
+	background-color: var(--table-surface-bg, var(--color-bg-card));
+	border-radius: var(--radius-lg);
+	border: 1px solid var(--table-border);
+	box-shadow: var(--shadow-sm);
 	margin-bottom: var(--spacing-lg);
 	overflow: hidden;
 }
@@ -20,10 +18,10 @@
 .profile-block__header {
 	display: flex;
 	align-items: center;
-	padding: 16px 20px;
-	border-bottom: 1px solid var(--color-border);
-	background-color: var(--color-bg-body); /* Виділяємо шапку легким фоном */
-	font-size: 16px;
+	padding: 14px 20px;
+	border-bottom: 1px solid var(--table-border);
+	background-color: var(--table-header-bg);
+	font-size: 15px;
 	font-weight: 600;
 	color: var(--color-text-main);
 	margin: 0;
@@ -41,9 +39,8 @@
 .data-row {
 	display: flex;
 	flex-direction: column;
-	padding: 16px 0;
-	/* Використовуємо основний, більш контрастний бордер замість -light */
-	border-bottom: 1px solid var(--color-border);
+	padding: 14px 0;
+	border-bottom: 1px solid var(--table-row-border);
 }
 
 /* 🔥 Якщо в темній темі бордер все ще губиться, робимо його більш виразним */
