@@ -57,6 +57,7 @@
 <link rel="stylesheet" href="/css/components/interaction/zoom.css" />
 <link rel="stylesheet" href="/css/components/interaction/map.css" />
 <link rel="stylesheet" href="/css/components/circle/fan-chart.css" />
+<link rel="stylesheet" href="/css/components/table/table-view.css" />
 <link rel="stylesheet" href="/css/components/profile/ancestors.css" />
 <link rel="stylesheet" href="/css/components/profile/awards.css" />
 <link rel="stylesheet" href="/css/components/profile/descendants.css" />
@@ -325,6 +326,8 @@
         </div>
 
         <div id="fan-chart-view" class="fan-chart-view hidden"></div>
+
+        <div id="table-view" class="table-view hidden"></div>
 
         <div id="map-view" class="map-view hidden"></div>
 
@@ -1009,6 +1012,15 @@
                             <span class="mobile-nav-text">
                                 <span class="mobile-nav-label">На головну</span>
                                 <span class="mobile-nav-desc">Стартовий вигляд дерева</span>
+                            </span>
+                            <i class="ri-arrow-right-s-line mobile-nav-arrow"></i>
+                        </button>
+
+                        <button type="button" class="mobile-nav-item js-mobile-action" data-action="table">
+                            <span class="mobile-nav-icon icon-purple"><i class="ri-table-2"></i></span>
+                            <span class="mobile-nav-text">
+                                <span class="mobile-nav-label">Таблиця роду</span>
+                                <span class="mobile-nav-desc">Усі особи та покоління</span>
                             </span>
                             <i class="ri-arrow-right-s-line mobile-nav-arrow"></i>
                         </button>

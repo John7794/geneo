@@ -175,6 +175,7 @@ export class RelationshipManager {
 		document.getElementById("map-view")?.classList.add(UI_CLASSES.hidden);
 		document.getElementById("analytics-view")?.classList.add(UI_CLASSES.hidden);
 		document.getElementById("fan-chart-view")?.classList.add(UI_CLASSES.hidden);
+		document.getElementById("table-view")?.classList.add(UI_CLASSES.hidden);
 		document.getElementById("tree-view")?.classList.remove(UI_CLASSES.hidden);
 		window.app?.router?.updateMapToggleButton?.(false);
 

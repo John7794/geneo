@@ -202,6 +202,16 @@ export class MobileMenuManager {
 			case "home":
 				document.getElementById("btn-home")?.click();
 				break;
+			case "table": {
+				const url = new URL(window.location);
+				const nextView = url.searchParams.get("view") === "table" ? "tree" : "table";
+				window.app?.navigateToId?.(
+					window.app.currentProfileId || window.app.rootPersonId,
+					false,
+					nextView,
+				);
+				break;
+			}
 			case "search":
 				document.getElementById("btn-search")?.click();
 				break;

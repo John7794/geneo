@@ -63,7 +63,8 @@
         "ariaZoomedImg": "Збільшене зображення",
         "showMore": "Показати ще",
         "viewTree": "Родове дерево",
-        "viewCircle": "Коло роду"
+        "viewCircle": "Коло роду",
+        "viewTable": "Таблиця роду"
     },
     "time": {
         "century": "століття",
@@ -519,5 +520,26 @@
         "affiliation": "Приналежність",
         "position": "Посада",
         "participation": "Участь"
+    },
+    "table": {
+        "title": "Таблиця роду",
+        "caption": "Таблиця всіх осіб родоводу",
+        "colIndex": "Індекс",
+        "colFullName": "Прізвище, ім'я, по батькові",
+        "colBirthDeath": "Дати та місця народження і смерті",
+        "sortByGeneration": "За поколіннями",
+        "sortAlphabetical": "За алфавітом",
+        "generationPrefix": "Покоління",
+        "proband": "Пробанд",
+        "parents": "Батьки",
+        "grandparents": "Дідусі та бабусі",
+        "greatGrandparents": "Прадіди та прабабусі",
+        "descendants": "Нащадки",
+        "unknownGeneration": "Покоління не визначено",
+        "bornShort": "н.",
+        "diedShort": "п.",
+        "empty": "Немає записів для відображення",
+        "statusGrouped": "Згруповано за поколіннями (від найдавніших до найновіших), {count} осіб",
+        "statusAlpha": "Відсортовано за алфавітом (прізвище), {count} осіб"
     }
 }

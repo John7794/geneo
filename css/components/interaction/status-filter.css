@@ -7,7 +7,8 @@
 /* Плавний перехід для всіх секторів та вузлів */
 .tree-node,
 .fan-sector,
-.kinship-card {
+.kinship-card,
+.table-person-row {
 	transition: opacity 0.25s ease, filter 0.25s ease;
 }
 
@@ -17,7 +18,8 @@ body[data-status-filter="confirmed_indirect"] .tree-node[data-status="hypothetic
 body[data-status-filter="confirmed_indirect"] .fan-sector--hypothetical,
 body[data-status-filter="confirmed_indirect"] .fan-sector[data-status="hypothetical"],
 body[data-status-filter="confirmed_indirect"] .node-hypothetical,
-body[data-status-filter="confirmed_indirect"] .kinship-card[data-status="hypothetical"] {
+body[data-status-filter="confirmed_indirect"] .kinship-card[data-status="hypothetical"],
+body[data-status-filter="confirmed_indirect"] .table-person-row[data-status="hypothetical"] {
 	opacity: 0.14 !important;
 	filter: grayscale(0.85) !important;
 	pointer-events: none !important;
@@ -35,7 +37,9 @@ body[data-status-filter="confirmed_only"] .fan-sector[data-status="indirect"],
 body[data-status-filter="confirmed_only"] .node-hypothetical,
 body[data-status-filter="confirmed_only"] .node-indirect,
 body[data-status-filter="confirmed_only"] .kinship-card[data-status="hypothetical"],
-body[data-status-filter="confirmed_only"] .kinship-card[data-status="indirect"] {
+body[data-status-filter="confirmed_only"] .kinship-card[data-status="indirect"],
+body[data-status-filter="confirmed_only"] .table-person-row[data-status="hypothetical"],
+body[data-status-filter="confirmed_only"] .table-person-row[data-status="indirect"] {
 	opacity: 0.14 !important;
 	filter: grayscale(0.85) !important;
 	pointer-events: none !important;

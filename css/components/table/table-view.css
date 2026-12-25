@@ -1,0 +1,505 @@
+/* ./css/components/table/table-view.css */
+
+/* ==========================================================================
+   1. ГОЛОВНИЙ КОНТЕЙНЕР ТАБЛИЦІ РОДУ (TABLE VIEW)
+   ========================================================================== */
+#table-view,
+.table-view {
+	width: 100%;
+	min-height: 100dvh;
+	padding: 68px 72px 48px var(--spacing-md);
+	box-sizing: border-box;
+	background-color: var(--color-bg-body);
+	color: var(--color-text-main);
+	opacity: 1;
+	transition: opacity 0.2s ease-in-out;
+}
+
+#table-view.hidden {
+	display: none !important;
+	opacity: 0;
+	pointer-events: none;
+}
+
+.table-view-inner {
+	width: 100%;
+	max-width: 1120px;
+	margin: 0 auto;
+	display: flex;
+	flex-direction: column;
+	gap: var(--spacing-md);
+}
+
+/* ==========================================================================
+   2. ПАНЕЛЬ ЗАГОЛОВКА ТА ПЕРЕМИКАЧА СОРТУВАННЯ
+   ========================================================================== */
+.table-view-toolbar {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: space-between;
+	gap: var(--spacing-sm) var(--spacing-md);
+	padding: 12px 16px;
+	background: var(--color-bg-card);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-sm);
+}
+
+.table-view-heading {
+	display: flex;
+	align-items: center;
+	gap: 10px;
+	min-width: 0;
+}
+
+.table-view-title {
+	margin: 0;
+	font-family: var(--font-family-base);
+	font-size: var(--font-size-lg);
+	font-weight: 700;
+	color: var(--color-text-main);
+	line-height: var(--line-height-tight);
+}
+
+.table-view-count {
+	display: inline-flex;
+	align-items: center;
+	padding: 2px 10px;
+	font-size: var(--font-size-xs);
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--color-primary);
+	background: var(--color-primary-light);
+	border-radius: var(--radius-full);
+	white-space: nowrap;
+}
+
+.table-sort-toggle {
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	padding: 3px;
+	background: var(--color-bg-muted);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-full);
+}
+
+.table-sort-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	padding: 6px 14px;
+	font-family: var(--font-family-base);
+	font-size: var(--font-size-xs);
+	font-weight: 600;
+	color: var(--color-text-muted);
+	background: transparent;
+	border: 1px solid transparent;
+	border-radius: var(--radius-full);
+	cursor: pointer;
+	white-space: nowrap;
+	transition:
+		background-color var(--transition-fast),
+		color var(--transition-fast),
+		box-shadow var(--transition-fast);
+}
+
+.table-sort-btn:hover {
+	color: var(--color-text-main);
+	background: var(--color-bg-hover);
+}
+
+.table-sort-btn:focus-visible {
+	outline: 2px solid var(--color-primary);
+	outline-offset: 2px;
+}
+
+.table-sort-btn.active {
+	color: var(--color-text-inverse);
+	background: var(--color-primary);
+	border-color: var(--color-primary);
+	box-shadow: 0 2px 6px rgba(37, 99, 235, 0.28);
+}
+
+.table-sort-btn i {
+	font-size: 14px;
+	line-height: 1;
+}
+
+/* Visually hidden live status region & caption */
+.table-visually-hidden {
+	position: absolute;
+	width: 1px;
+	height: 1px;
+	padding: 0;
+	margin: -1px;
+	overflow: hidden;
+	clip-path: inset(50%);
+	white-space: nowrap;
+	border: 0;
+}
+
+/* ==========================================================================
+   3. КОНТЕЙНЕР ТАБЛИЦІ ТА СЕМАНТИЧНА ТАБЛИЦЯ
+   ========================================================================== */
+.geneo-table-wrapper {
+	position: relative;
+	width: 100%;
+	max-block-size: calc(100dvh - 156px);
+	overflow: auto;
+	background: var(--color-bg-card);
+	border: 1px solid var(--color-border);
+	border-radius: var(--radius-lg);
+	box-shadow: var(--shadow-sm);
+	container-type: inline-size;
+	scrollbar-width: thin;
+}
+
+.geneo-table-wrapper:focus-visible {
+	outline: 2px solid var(--color-primary);
+	outline-offset: 2px;
+}
+
+.geneo-table {
+	width: 100%;
+	border-collapse: separate;
+	border-spacing: 0;
+	font-family: var(--font-family-base);
+	font-size: var(--font-size-sm);
+	line-height: var(--line-height-base);
+	text-align: left;
+}
+
+.geneo-table thead {
+	position: sticky;
+	inset-block-start: 0;
+	z-index: 3;
+}
+
+.geneo-table thead th {
+	padding: 12px 14px;
+	font-size: var(--font-size-xs);
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.04em;
+	color: var(--color-text-muted);
+	background: var(--color-bg-subtle);
+	border-bottom: 1px solid var(--color-border);
+	white-space: nowrap;
+}
+
+.geneo-table thead th.table-col-index {
+	width: 136px;
+}
+
+.geneo-table thead th.table-col-name {
+	width: 44%;
+}
+
+.geneo-table thead th.table-col-vitals {
+	width: auto;
+}
+
+/* ==========================================================================
+   4. СЕКЦІЙНІ ЗАГОЛОВКИ ПОКОЛІНЬ
+   ========================================================================== */
+.table-gen-header-row th {
+	padding: 9px 14px;
+	background: var(--color-bg-muted);
+	border-top: 1px solid var(--color-border);
+	border-bottom: 1px solid var(--color-border);
+	color: var(--color-text-main);
+	font-weight: 700;
+	font-size: var(--font-size-xs);
+	letter-spacing: 0.02em;
+}
+
+.geneo-table tbody tr:first-child.table-gen-header-row th {
+	border-top: none;
+}
+
+.table-gen-header-content {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 8px;
+}
+
+.table-gen-header-title {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
+}
+
+.table-gen-header-dot {
+	width: 7px;
+	height: 7px;
+	border-radius: var(--radius-full);
+	background: var(--color-primary);
+	flex-shrink: 0;
+}
+
+.table-gen-header-count {
+	font-size: 11px;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--color-text-meta);
+	padding: 1px 8px;
+	border-radius: var(--radius-full);
+	background: var(--color-bg-card);
+	border: 1px solid var(--color-border);
+}
+
+/* ==========================================================================
+   5. РЯДКИ ОСІБ
+   ========================================================================== */
+.table-person-row {
+	content-visibility: auto;
+	contain-intrinsic-block-size: 46px;
+}
+
+.table-person-row th,
+.table-person-row td {
+	padding: 10px 14px;
+	border-bottom: 1px solid var(--color-border-light);
+	vertical-align: middle;
+}
+
+.table-person-row:hover th,
+.table-person-row:hover td {
+	background: var(--color-bg-hover);
+}
+
+.table-cell-index {
+	font-family: var(--font-mono);
+	font-size: var(--font-size-xs);
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--color-text-meta);
+	white-space: nowrap;
+}
+
+.table-cell-name {
+	font-weight: 400;
+	color: var(--color-text-main);
+}
+
+.table-person-link {
+	color: var(--color-text-main);
+	text-decoration: none;
+	display: inline-flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 0 5px;
+	cursor: pointer;
+	transition: color var(--transition-fast);
+}
+
+.table-person-link:hover,
+.table-person-link:focus-visible {
+	color: var(--color-primary);
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.table-person-surname {
+	font-weight: 700;
+}
+
+.table-person-given {
+	font-weight: 400;
+}
+
+.table-gender-dot {
+	display: inline-block;
+	width: 7px;
+	height: 7px;
+	border-radius: var(--radius-full);
+	margin-inline-end: 7px;
+	vertical-align: middle;
+	flex-shrink: 0;
+}
+
+.table-gender-dot--m {
+	background-color: #3b82f6;
+}
+
+.table-gender-dot--f {
+	background-color: #ec4899;
+}
+
+.table-gender-dot--u {
+	background-color: var(--color-text-meta);
+}
+
+.table-cell-vitals {
+	color: var(--color-text-muted);
+	font-size: 0.8125rem;
+	line-height: 1.4;
+}
+
+.table-vitals {
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+}
+
+.table-vital-line {
+	display: flex;
+	align-items: baseline;
+	gap: 6px;
+}
+
+.table-vital-mark {
+	display: inline-block;
+	min-width: 16px;
+	font-size: 11px;
+	font-weight: 700;
+	color: var(--color-text-meta);
+	text-transform: lowercase;
+	flex-shrink: 0;
+}
+
+.table-vital-text {
+	color: var(--color-text-muted);
+	font-variant-numeric: tabular-nums;
+}
+
+.table-vital-empty {
+	color: var(--color-text-meta);
+	opacity: 0.65;
+}
+
+.table-empty-state {
+	padding: 40px 16px;
+	text-align: center;
+	color: var(--color-text-muted);
+	font-size: var(--font-size-sm);
+}
+
+/* ==========================================================================
+   6. ТЕМНА ТЕМА
+   ========================================================================== */
+:root.theme-dark .table-view-count {
+	color: #93c5fd;
+	background: rgba(59, 130, 246, 0.18);
+}
+
+:root.theme-dark .table-gen-header-row th {
+	background: rgba(30, 41, 59, 0.85);
+}
+
+:root.theme-dark .table-sort-btn.active {
+	box-shadow: 0 2px 8px rgba(59, 130, 246, 0.35);
+}
+
+/* ==========================================================================
+   7. АДАПТИВНІСТЬ (CONTAINER QUERIES & MOBILE)
+   ========================================================================== */
+@container (width < 600px) {
+	.geneo-table,
+	.geneo-table thead,
+	.geneo-table tbody,
+	.geneo-table tr,
+	.geneo-table th,
+	.geneo-table td {
+		display: block;
+	}
+
+	.geneo-table thead {
+		display: none;
+	}
+
+	.table-gen-header-row th {
+		width: 100%;
+		box-sizing: border-box;
+	}
+
+	.table-person-row {
+		padding: 10px 12px;
+		border-bottom: 1px solid var(--color-border);
+	}
+
+	.table-person-row th,
+	.table-person-row td {
+		padding: 3px 0;
+		border-bottom: none;
+		width: 100%;
+		box-sizing: border-box;
+	}
+
+	.table-person-row:hover th,
+	.table-person-row:hover td {
+		background: transparent;
+	}
+
+	.table-cell-index::before {
+		content: var(--label-index) ": ";
+		font-family: var(--font-family-base);
+		font-weight: 600;
+		color: var(--color-text-meta);
+	}
+
+	.table-cell-name {
+		font-size: var(--font-size-sm);
+		padding-block: 4px;
+	}
+
+	.table-cell-vitals::before {
+		content: var(--label-vitals);
+		display: block;
+		font-size: 11px;
+		font-weight: 600;
+		color: var(--color-text-meta);
+		margin-bottom: 2px;
+	}
+}
+
+@media (max-width: 768px) {
+	#table-view,
+	.table-view {
+		padding: 60px var(--spacing-sm) 80px;
+	}
+
+	.table-view-toolbar {
+		padding: 10px 12px;
+	}
+
+	.table-sort-toggle {
+		width: 100%;
+	}
+
+	.table-sort-btn {
+		flex: 1;
+		justify-content: center;
+		padding: 7px 10px;
+	}
+
+	.geneo-table-wrapper {
+		max-block-size: calc(100dvh - 180px);
+	}
+}
+
+@media print {
+	#table-view,
+	.table-view {
+		padding: 0;
+		background: #ffffff;
+	}
+
+	.table-sort-toggle {
+		display: none;
+	}
+
+	.geneo-table-wrapper {
+		max-block-size: none;
+		overflow: visible;
+		border: none;
+		box-shadow: none;
+	}
+
+	.table-person-row {
+		content-visibility: visible;
+	}
+}

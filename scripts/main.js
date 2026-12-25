@@ -21,6 +21,7 @@ import { LangManager } from "./components/interaction/langManager.js";
 import { AnalyticsManager } from "./components/interaction/analyticsManager.js";
 import { MapManager } from "./components/interaction/mapManager.js";
 import { FanChartManager } from "./components/circle/fanChartManager.js";
+import { TableViewManager } from "./components/table/tableViewManager.js";
 import { ThemeManager } from "./components/interaction/themeManager.js";
 import { MobileMenuManager } from "./components/interaction/mobileMenuManager.js";
 import { ShareManager } from "./components/interaction/shareManager.js";
@@ -292,10 +293,9 @@ class App {
 		if (btnViewToggle) {
 			btnViewToggle.addEventListener("click", (e) => {
 				e.preventDefault();
-				if (window.matchMedia("(max-width: 768px)").matches) return;
 				const url = new URL(window.location);
-				const currentView = url.searchParams.get("view");
-				const targetView = currentView === "circle" || currentView === "fan" ? "tree" : "circle";
+				const currentView = url.searchParams.get("view") || "tree";
+				const targetView = this.router.getNextViewMode(currentView);
 				this.navigateToId(this.currentProfileId || this.rootPersonId, false, targetView);
 			});
 		}
@@ -309,6 +309,9 @@ class App {
 
 		const fanView = document.getElementById("fan-chart-view");
 		if (fanView) fanView.classList.add("hidden");
+
+		const tableView = document.getElementById("table-view");
+		if (tableView) tableView.classList.add("hidden");
 
 		const breadcrumbs = document.getElementById("breadcrumbs-container");
 		if (breadcrumbs) breadcrumbs.classList.add("hidden");
@@ -395,6 +398,9 @@ class App {
 				if (this.managers.fanChart) {
 					this.managers.fanChart.setLineageMode(this.managers.lineage.mode);
 				}
+				if (this.managers.tableView) {
+					this.managers.tableView.setLineageMode(this.managers.lineage.mode);
+				}
 				setTimeout(() => this.router.handlePopState(), 0);
 			},
 			onRefreshEvents: () => {
@@ -420,6 +426,10 @@ class App {
 			getRootId: () => this.rootPersonId,
 			onNavigateToProfile: (id) => this.navigateToId(id, false, "profile"),
 			onCenterOnPerson: (id) => this.navigateToId(id, false, window.matchMedia("(max-width: 768px)").matches ? "tree" : "circle"),
+		});
+		this.managers.tableView = new TableViewManager(this.engine, {
+			getRootId: () => this.rootPersonId,
+			getLineage: () => this.managers.lineage,
 		});
 
 		this.managers.relationship = new RelationshipManager(
@@ -468,6 +478,9 @@ class App {
 			onFilterChange: (mode) => {
 				if (this.managers.fanChart) {
 					this.managers.fanChart.onStatusFilterChange(mode);
+				}
+				if (this.managers.tableView) {
+					this.managers.tableView.onStatusFilterChange(mode);
 				}
 			},
 		});

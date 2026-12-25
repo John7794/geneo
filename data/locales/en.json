@@ -63,7 +63,8 @@
         "ariaZoomedImg": "Zoomed image",
         "showMore": "Show more",
         "viewTree": "Family Tree",
-        "viewCircle": "Fan Chart"
+        "viewCircle": "Fan Chart",
+        "viewTable": "Genealogy Table"
     },
     "time": {
         "century": "century",
@@ -491,5 +492,26 @@
         "affiliation": "Приналежність",
         "position": "Посада",
         "participation": "Участь"
+    },
+    "table": {
+        "title": "Genealogy Table",
+        "caption": "Table of all people in the family tree",
+        "colIndex": "Index",
+        "colFullName": "Full Name",
+        "colBirthDeath": "Birth & Death Dates and Places",
+        "sortByGeneration": "By Generation",
+        "sortAlphabetical": "Alphabetical",
+        "generationPrefix": "Generation",
+        "proband": "Proband",
+        "parents": "Parents",
+        "grandparents": "Grandparents",
+        "greatGrandparents": "Great-grandparents",
+        "descendants": "Descendants",
+        "unknownGeneration": "Unknown Generation",
+        "bornShort": "b.",
+        "diedShort": "d.",
+        "empty": "No records to display",
+        "statusGrouped": "Grouped by generation (oldest to newest), {count} people",
+        "statusAlpha": "Sorted alphabetically by surname, {count} people"
     }
 }

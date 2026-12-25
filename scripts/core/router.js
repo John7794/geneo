@@ -1,5 +1,6 @@
 // ./scripts/core/router.js
 
+import { i18n } from "./i18n.js";
 import { getUrlIdentifier, resolveRealId } from "../utils/personUtils.js";
 import { ensureIndexes } from "../utils/profileUtils.js";
 import { buildPersonObject } from "../services/processor.js";
@@ -36,6 +37,7 @@ const MAP_RETURN_VIEW_LABELS = {
 	tree: "Родове дерево",
 	circle: "Коло роду",
 	fan: "Коло роду",
+	table: "Таблиця роду",
 	profile: "Профіль",
 	analytics: "Аналітика",
 	relationship: "Порівняння гілок",
@@ -46,6 +48,7 @@ const MAP_RETURN_STORAGE_KEY = "geneo_map_return_target";
 function normalizeReturnView(viewParam) {
 	return viewParam === "circle" ||
 		viewParam === "fan" ||
+		viewParam === "table" ||
 		viewParam === "profile" ||
 		viewParam === "analytics"
 		? viewParam
@@ -95,13 +98,15 @@ export class AppRouter {
 	}
 
 	_navigateSwipe(direction) {
-		// Блокуємо свайпи, якщо відкрито аналітику або мапу
+		// Блокуємо свайпи, якщо відкрито аналітику, мапу або таблицю
 		const analyticsView = document.getElementById("analytics-view");
 		const mapView = document.getElementById("map-view");
+		const tableView = document.getElementById("table-view");
 		if (
 			document.body.classList.contains("in-analytics") ||
 			(analyticsView && !analyticsView.classList.contains("hidden")) ||
-			(mapView && !mapView.classList.contains("hidden"))
+			(mapView && !mapView.classList.contains("hidden")) ||
+			(tableView && !tableView.classList.contains("hidden"))
 		) {
 			return;
 		}
@@ -659,6 +664,7 @@ export class AppRouter {
 	_setUIVisibility(mode) {
 		const treeViewEl = document.getElementById("tree-view");
 		const fanChartViewEl = document.getElementById("fan-chart-view");
+		const tableViewEl = document.getElementById("table-view");
 		const profileContentEl = document.getElementById("profile-content");
 		const analyticsViewEl = document.getElementById("analytics-view");
 		const mapViewEl = document.getElementById("map-view");
@@ -669,11 +675,13 @@ export class AppRouter {
 			document.body.classList.add("error-state-active");
 			if (treeViewEl) treeViewEl.classList.add("hidden");
 			if (fanChartViewEl) fanChartViewEl.classList.add("hidden");
+			if (tableViewEl) tableViewEl.classList.add("hidden");
 			if (profileContentEl) profileContentEl.classList.remove("hidden");
 		} else if (mode === "tree") {
 			document.body.classList.remove("error-state-active");
 			if (profileContentEl) profileContentEl.classList.add("hidden");
 			if (fanChartViewEl) fanChartViewEl.classList.add("hidden");
+			if (tableViewEl) tableViewEl.classList.add("hidden");
 			if (treeViewEl) {
 				treeViewEl.style.opacity = "0";
 				treeViewEl.style.transition = "opacity 0.2s ease";
@@ -683,10 +691,21 @@ export class AppRouter {
 			document.body.classList.remove("error-state-active");
 			if (profileContentEl) profileContentEl.classList.add("hidden");
 			if (treeViewEl) treeViewEl.classList.add("hidden");
+			if (tableViewEl) tableViewEl.classList.add("hidden");
 			if (fanChartViewEl) {
 				fanChartViewEl.style.opacity = "0";
 				fanChartViewEl.style.transition = "opacity 0.2s ease";
 				fanChartViewEl.classList.remove("hidden");
+			}
+		} else if (mode === "table") {
+			document.body.classList.remove("error-state-active");
+			if (profileContentEl) profileContentEl.classList.add("hidden");
+			if (treeViewEl) treeViewEl.classList.add("hidden");
+			if (fanChartViewEl) fanChartViewEl.classList.add("hidden");
+			if (tableViewEl) {
+				tableViewEl.style.opacity = "0";
+				tableViewEl.style.transition = "opacity 0.2s ease";
+				tableViewEl.classList.remove("hidden");
 			}
 		} else if (mode === "profile") {
 			document.body.classList.remove("error-state-active");
@@ -696,6 +715,7 @@ export class AppRouter {
 				treeViewEl.style.transition = "";
 			}
 			if (fanChartViewEl) fanChartViewEl.classList.add("hidden");
+			if (tableViewEl) tableViewEl.classList.add("hidden");
 			if (profileContentEl) profileContentEl.classList.remove("hidden");
 		} else if (mode === "analytics") {
 			document.body.classList.remove("error-state-active");
@@ -703,9 +723,13 @@ export class AppRouter {
 			if (window.innerWidth < 768) {
 				if (treeViewEl) treeViewEl.classList.add("hidden");
 				if (fanChartViewEl) fanChartViewEl.classList.add("hidden");
+				if (tableViewEl) tableViewEl.classList.add("hidden");
 			} else {
 				// На десктопі та планшеті зберігаємо фоновий вигляд (дерево) під розмитим бекдропом модального вікна
-				if (treeViewEl && (!fanChartViewEl || fanChartViewEl.classList.contains("hidden"))) {
+				const hasVisibleBg =
+					(fanChartViewEl && !fanChartViewEl.classList.contains("hidden")) ||
+					(tableViewEl && !tableViewEl.classList.contains("hidden"));
+				if (treeViewEl && !hasVisibleBg) {
 					treeViewEl.classList.remove("hidden");
 					treeViewEl.style.opacity = "1";
 				}
@@ -722,6 +746,7 @@ export class AppRouter {
 			document.body.classList.remove("error-state-active");
 			if (treeViewEl) treeViewEl.classList.add("hidden");
 			if (fanChartViewEl) fanChartViewEl.classList.add("hidden");
+			if (tableViewEl) tableViewEl.classList.add("hidden");
 			if (profileContentEl) profileContentEl.classList.add("hidden");
 			if (analyticsViewEl) analyticsViewEl.classList.add("hidden");
 			if (mapViewEl) mapViewEl.classList.remove("hidden");
@@ -746,6 +771,7 @@ export class AppRouter {
 		    else breadcrumbsEl.style.display = "";
 		}
 
+		this._updateViewToggleButton(mode);
 		this.updateMapToggleButton(mode === "map");
 	}
 
@@ -832,7 +858,40 @@ export class AppRouter {
 		this._updateViewToggleButton("circle");
 	}
 
+	getNextViewMode(currentView) {
+		const view = currentView || "tree";
+		if (this._mediaQueryList?.matches) {
+			return view === "table" ? "tree" : "table";
+		}
+		if (view === "tree") return "circle";
+		if (view === "circle" || view === "fan") return "table";
+		return "tree";
+	}
+
+	_renderTable() {
+		this._setUIVisibility("table");
+		const tableViewEl = document.getElementById("table-view");
+		if (this.app.managers.tableView) {
+			const currentUrl = new URL(window.location);
+			const lineageMode = this.app.managers.lineage?.mode || currentUrl.searchParams.get("line") || "all";
+			this.app.managers.tableView.render(lineageMode);
+			requestAnimationFrame(() => {
+				if (tableViewEl) tableViewEl.style.opacity = "1";
+			});
+		} else if (tableViewEl) {
+			tableViewEl.style.opacity = "1";
+		}
+		this._updateViewToggleButton("table");
+	}
+
 	_updateViewToggleButton(view) {
+		const isTableActive = view === "table";
+		const mobileTableBtn = document.querySelector('.js-mobile-action[data-action="table"]');
+		if (mobileTableBtn) {
+			mobileTableBtn.classList.toggle("is-active", isTableActive);
+			mobileTableBtn.setAttribute("aria-pressed", isTableActive ? "true" : "false");
+		}
+
 		const btn = document.getElementById("btn-view-toggle");
 		if (!btn) return;
 		if (this._mediaQueryList?.matches) {
@@ -842,14 +901,31 @@ export class AppRouter {
 		btn.style.display = "";
 		btn.classList.remove("active");
 		const icon = btn.querySelector("i");
-		if (view === "circle" || view === "fan") {
-			btn.setAttribute("title", "Родове дерево");
-			btn.setAttribute("aria-label", "Перемкнути на дерево");
-			if (icon) icon.className = "ri-node-tree";
-		} else {
-			btn.setAttribute("title", "Коло роду");
-			btn.setAttribute("aria-label", "Перемкнути на коло роду");
+		const nextView = this.getNextViewMode(view);
+
+		const tOr = (key, fallback) => {
+			const val = i18n.t(key);
+			return val && val !== key ? val : fallback;
+		};
+
+		if (nextView === "circle") {
+			const label = tOr("ui.viewCircle", "Коло роду");
+			btn.setAttribute("data-i18n-title", "ui.viewCircle");
+			btn.setAttribute("title", label);
+			btn.setAttribute("aria-label", `Перемкнути на: ${label}`);
 			if (icon) icon.className = "ri-pie-chart-2-line";
+		} else if (nextView === "table") {
+			const label = tOr("ui.viewTable", "Таблиця роду");
+			btn.setAttribute("data-i18n-title", "ui.viewTable");
+			btn.setAttribute("title", label);
+			btn.setAttribute("aria-label", `Перемкнути на: ${label}`);
+			if (icon) icon.className = "ri-table-2";
+		} else {
+			const label = tOr("ui.viewTree", "Родове дерево");
+			btn.setAttribute("data-i18n-title", "ui.viewTree");
+			btn.setAttribute("title", label);
+			btn.setAttribute("aria-label", `Перемкнути на: ${label}`);
+			if (icon) icon.className = "ri-node-tree";
 		}
 	}
 
@@ -1053,6 +1129,8 @@ export class AppRouter {
 			this._renderProfile(personData);
 		} else if (viewParam === "circle" || viewParam === "fan") {
 			this._renderCircle(id, engine);
+		} else if (viewParam === "table") {
+			this._renderTable();
 		} else {
 			this._renderTree(id, engine);
 		}
