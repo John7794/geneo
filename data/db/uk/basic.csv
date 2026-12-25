@@ -1157,7 +1157,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 1790,,Єрмил,Макарович,m,1,,,yermyl_makarovych_1790
 1791,,Мотрона,Федорівна,f,1,,,motrona_fedorivna_1791
 1820,Височанський,Григорій,Ілліч,m,2,,,vysochanskyy_hryhoriy_illich_1820
-1821,Височанська,Олена,Степанівна,f,2,,,vysochanska_olena_stepanivna_1821
+1821,Височанська,Олена,Теодорівна,f,2,,,vysochanska_olena_teodorivna_1821
 1822,Матківський,Лука,Іванович,m,2,,,matkivskyy_luka_ivanovych_1822
 1823,Матківська,Анастасія,Іванівна,f,2,,,matkivska_anastasiya_ivanivna_1823
 1824,Борковський,Олександр,,m,2,,,borkovskyy_oleksandr_1824
@@ -1177,7 +1177,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 1904,Кульчицький,Василь,Іванович,m,1,,,kulchytskyy_vasyl_ivanovych_1904
 1905,Кульчицька,Пелагія,Іванівна,f,1,,,kulchytska_pelahiya_ivanivna_1905
 1906,Кульчицький,Михайло,Павлович,m,1,,,kulchytskyy_mykhaylo_pavlovych_1906
-1907,Кульчицька,Февронія,Петрівна,f,1,,,kulchytska_fevroniya_petrivna_1907
+1907,Кульчицька,Февронія,Василівна,f,1,,,kulchytska_fevroniya_vasylivna_1907
 1908,Кульчицький,Іван,Васильович,m,1,,,kulchytskyy_ivan_vasylovych_1908
 1910,Білинський,Григорій,,m,1,,,bilynskyy_hryhoriy_1910
 1911,Білинська,Маріанна,,f,1,,,bilynska_marianna_1911
@@ -1452,8 +1452,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 3582,,Федір,,m,1,,,fedir_3582
 3640,Височанський,Ілля,Петрович,m,2,,,vysochanskyy_illya_petrovych_3640
 3641,Височанська,Марина,Миколаївна,f,2,,,vysochanska_maryna_mykolayivna_3641
-3642,Попель,Степан,Іванович,m,2,,,popel_stepan_ivanovych_3642
-3643,Попель,Марія,Андріївна,f,2,,,popel_mariya_andriyivna_3643
+3642,Попель,Теодор,Іванович,m,2,,,popel_teodor_ivanovych_3642
 3644,Матківський,Іван,Дмитрович,m,2,,,matkivskyy_ivan_dmytrovych_3644
 3645,Матківська,Теодора,,f,2,,,matkivska_teodora_3645
 3646,Кульчицький,Іван,Яцентійович,m,2,,,kulchytskyy_ivan_yatsentiyovych_3646
@@ -1481,8 +1480,8 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 3811,Городиська,Марія,Михайлівна,f,1,,,horodyska_mariya_mykhaylivna_3811
 3812,Кульчицький,Павло,Теодорович,m,1,,,kulchytskyy_pavlo_teodorovych_3812
 3813,Кульчицька,Ганна,Василівна,f,1,,,kulchytska_hanna_vasylivna_3813
-3814,Городиський,Петро,Іванович,m,1,,,horodyskyy_petro_ivanovych_3814
-3815,Городиська,Євдокія,Григорівна,f,1,,,horodyska_yevdokiya_hryhorivna_3815
+3814,Городиський,Василь,Іванович,m,1,,,horodyskyy_vasyl_ivanovych_3814
+3815,Городиська,Ганна,Романівна,f,1,,,horodyska_hanna_romanivna_3815
 3816,Кульчицький,Василь,Федорович,m,1,,,kulchytskyy_vasyl_fedorovych_3816
 3817,Кульчицька,Анастасія,,f,1,,,kulchytska_anastasiya_3817
 3824,Баранецький,Іван,Павлович,m,2,,,baranetskyy_ivan_pavlovych_3824
@@ -1499,8 +1498,6 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 3841,Рудницька,Христина,Миколаївна,f,1,,,rudnytska_khrystyna_mykolayivna_3841
 3842,Городиський,Федір,Павлович,m,1,,,horodyskyy_fedir_pavlovych_3842
 3843,Городиська,Марина,Луківна,f,1,,,horodyska_maryna_lukivna_3843
-3844,Городиський,Василь,Іванович,m,1,,,horodyskyy_vasyl_ivanovych_3844
-3845,Городиська,Ганна,Романівна,f,1,,,horodyska_hanna_romanivna_3845
 3846,Чайковський,Петро,,m,1,,,chaykovskyy_petro_3846
 3848,Попель,Григорій,Іванович,m,1,,,popel_hryhoriy_ivanovych_3848
 3849,Попель,Марина,Іванівна,f,1,,,popel_maryna_ivanivna_3849
@@ -1650,7 +1647,6 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 7283,Ільницька,Марія,Василівна,f,2,,,ilnytska_mariya_vasylivna_7283
 7284,Попель,Іван,Федорович,m,2,,,popel_ivan_fedorovych_7284
 7285,Попель,Ганна,Степанівна,f,2,,,popel_hanna_stepanivna_7285
-7286,Яворський,Андрій,,m,2,,,yavorskyy_andriy_7286
 7288,Матківський,Дмитро,Гнатович,m,2,,,matkivskyy_dmytro_hnatovych_7288
 7289,Матківська,Марія,Павлівна,f,2,,,matkivska_mariya_pavlivna_7289
 7292,Кульчицький,Яцентій,Григорович,m,2,,,kulchytskyy_yatsentiy_hryhorovych_7292
@@ -1686,18 +1682,18 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 7627,Білинська,Єфросинія,Петрівна,f,1,,,bilynska_yefrosyniya_petrivna_7627
 7628,Городиський,Іван,Федорович,m,1,,,horodyskyy_ivan_fedorovych_7628
 7629,Городиська,Ганна,Іванівна,f,1,,,horodyska_hanna_ivanivna_7629
-7630,Кульчицький,Григорій,Ілліч,m,1,,,kulchytskyy_hryhoriy_illich_7630
-7631,Кульчицька,Ганна,Григорівна,f,1,,,kulchytska_hanna_hryhorivna_7631
+7630,Унятицький,Роман,,m,1,,,unyatytskyy_roman_7630
 7632,Кульчицький,Федір,Якович,m,1,,,kulchytskyy_fedir_yakovych_7632
 7633,Кульчицька,Марія,Григорівна,f,1,,,kulchytska_mariya_hryhorivna_7633
 7648,Баранецький,Павло,Іванович,m,2,,,baranetskyy_pavlo_ivanovych_7648
-7649,Баранецька,Ганна,Василівна,f,2,,,baranetska_hanna_vasylivna_7649
+7649,Баранецька,Ганна,Іванівна,f,2,,,baranetska_hanna_ivanivna_7649
 7650,Кульчицький,Іван,Іванович,m,2,,,kulchytskyy_ivan_ivanovych_7650
 7651,Кульчицька,Ганна,Іванівна,f,2,,,kulchytska_hanna_ivanivna_7651
 7656,Городиський,Войцех,,m,2,,,horodyskyy_voytsekh_7656
 7658,Ільницький,Гаврило,Іванович,m,2,,,ilnytskyy_havrylo_ivanovych_7658
 7659,Ільницька,Анастасія,Матвіївна,f,2,,,ilnytska_anastasiya_matviyivna_7659
 7660,Кульчицький,Іван,Іванович,m,1,,,kulchytskyy_ivan_ivanovych_7660
+7661,Кульчицька,Анастасія,,f,1,,,kulchytska_anastasiya_7661
 7664,Городиський,Степан,Григорович,m,2,,,horodyskyy_stepan_hryhorovych_7664
 7665,Городиська,Марія,Федорівна,f,2,,,horodyska_mariya_7665
 7666,Завадський,Андрій,,m,2,,,zavadskyy_andriy_7666
@@ -1708,7 +1704,6 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 7685,Городиська,Єфросинія,Іванівна,f,1,,,horodyska_yefrosyniya_ivanivna_7685
 7686,Білинський,Лука,Іванович,m,1,,,bilynskyy_luka_ivanovych_7686
 7687,Білинська,Анастасія,Луківна,f,1,,,bilynska_anastasiya_lukivna_7687
-7690,Унятицький,Роман,,m,1,,,unyatytskyy_roman_7690
 7696,Попель,Іван,Якимович,m,1,,,popel_ivan_yakymovych_7696
 7697,Попель,Ганна,Григорівна,f,1,,,popel_hanna_hryhorivna_7697
 7700,Кульчицький,Павло,,m,2,,,kulchytskyy_pavlo_7700
@@ -1866,7 +1861,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 15121,Бандрівська,Марія,Павлівна,f,2,,,bandrivska_mariya_pavlivna_15121
 15232,Кульчицький,Абрам,Васильович,m,1,,,kulchytskyy_abram_vasylovych_15232
 15233,Кульчицька,Марія,,f,1,,,kulchytska_mariya_15233
-15236,Кульчицький,Василь,Андрійович,m,1,,,kulchytskyy_vasyl_andriyovych_15236
+15236,Кульчицький,Василь,Гнатович,m,1,,,kulchytskyy_vasyl_hnatovych_15236
 15237,Кульчицька,Параскева,Петрівна,f,1,,,kulchytska_paraskeva_petrivna_15237
 15238,Кульчицький,Григорій,Дмитрович,m,1,,,kulchytskyy_hryhoriy_dmytrovych_15238
 15240,Городиський,Абрам,Іванович,m,1,,,horodyskyy_abram_ivanovych_15240
@@ -1883,14 +1878,11 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 15257,Городиська,?,,f,2,,,horodyska_15257
 15258,Кульчицький,Іван,Іванович,m,1,,,kulchytskyy_ivan_ivanovych_15258
 15259,Кульчицька,Марія,Іванівна,f,1,,,kulchytska_mariya_ivanivna_15259
-15260,Кульчицький,Ілля,Михайлович,m,1,,,kulchytskyy_illya_mykhaylovych_15260
-15261,Кульчицька,Ганна,Андріївна,f,1,,,kulchytska_hanna_andriyivna_15261
-15262,Кульчицький,Григорій,Абрамович,m,1,,,kulchytskyy_hryhoriy_abramovych_15262
-15263,Кульчицька,Марія,Семенівна,f,1,,,kulchytska_mariya_semenivna_15263
 15264,Кульчицький,Яків,Іванович,m,1,,,kulchytskyy_yakiv_ivanovych_15264
 15265,Кульчицька,Таїсія,Петрівна,f,1,,,kulchytska_tayisiya_petrivna_15265
 15296,Баранецький,Іван,Хомич,m,2,,,baranetskyy_ivan_khomych_15296
 15297,Баранецька,Олена,Кузьмівна,f,2,,,baranetska_olena_kuzmivna_15297
+15298,Кульчицький,Іван,Гнатович,m,1,,,kulchytskyy_ivan_hnatovych_15298
 15300,Кульчицький,Іван,Якович,m,2,,,kulchytskyy_ivan_yakovych_15300
 15301,Кульчицька,Олена,Василівна,f,2,,,kulchytska_olena_vasylivna_15301
 15302,Попель,Іван,Прокопович,m,2,,,popel_ivan_prokopovych_15302
@@ -1898,6 +1890,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 15317,Ільницька,Пелагія,,f,2,,,ilnytska_pelahiya_15317
 15318,Матківський,Матвій,Іванович,m,2,,,matkivskyy_matviy_ivanovych_15318
 15319,Матківська,Ірина,Федорівна,f,2,,,matkivska_iryna_fedorivna_15319
+15321,Кульчицька,Олена,Василівна,f,1,,,kulchytska_olena_vasylivna_15321
 15328,Городиський,Григорій,Степанович,m,2,,,horodyskyy_hryhoriy_stepanovych_15328
 15329,Городиська,Галина,Михайлівна,f,2,,,horodyska_halyna_mykhaylivna_15329
 15330,Ступницький,Федір,Семенович,m,1,,,stupnytskyy-fedir_15330
@@ -2080,8 +2073,10 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 30242,Рогозинський,Павло,,m,2,,,rohozynskyy_pavlo_30242
 30464,Кульчицький,Василь,Тарасович,m,1,,,kulchytskyy_vasyl_tarasovych_30464
 30465,Кульчицька,Євфимія,Іванівна,f,1,,,kulchytska_yevfymiya_ivanivna_30465
-30474,Кульчицький,Петро,Олександрович,m,1,,,kulchytskyy_petro_oleksandrovych_30474
-30475,Кульчицька,Марія,,f,1,,,kulchytska_mariya_30475
+30472,Кульчицький,Гнат,Андрійович,m,2,,,kulchytskyy_hnat_andriyovych_30472
+30473,Кульчицька,Марія,Пилипівна,f,2,,,kulchytska_mariya_pylypivna_30473
+30474,Кульчицький,Петро,,m,1,,,kulchytskyy_petro_30474
+30475,Кульчицька,Марія,Яцентіївна,f,1,,,kulchytska_mariya_yatsentiyivna_30475
 30476,Кульчицький,Дмитро,Федорович,m,1,,,kulchytskyy_dmytro_fedorovych_30476
 30477,Кульчицька,Катерина,Семенівна,f,1,,,kulchytska_kateryna_semenivna_30477
 30480,Городиський,Іван,Федорович,m,1,,,horodyskyy_ivan_fedorovych_30480
@@ -2097,10 +2092,6 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 30512,Городиський,Олександр,Михайлович,m,1,,,horodyskyy_oleksandr_mykhaylovych_30512
 30516,Кульчицький,Іван,,m,1,,,kulchytskyy_ivan_30516
 30518,,Іван,,m,1,,,ivan_30518
-30520,Кульчицький,Михайло,Іванович,m,1,,,kulchytskyy_mykhaylo_ivanovych_30520
-30521,Кульчицька,Анастасія,Яцентіївна,f,1,,,kulchytska_anastasiya_yatsentiyivna_30521
-30522,Сілецький,Андрій,,m,1,,,siletskyy_andriy_30522
-30526,,Семен,,m,1,,,semen_30526
 30530,Кульчицький,Петро,Федорович,m,1,,,kulchytskyy_petro_fedorovych_30530
 30531,Кульчицька,Любов,,f,2,,,kulchytska_lyubov_30531
 30594,Кальнофойський,Кузьма,Маркович,m,2,,,kalnofoyskyy_kuzma_markovych_30594
@@ -2136,6 +2127,8 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 30785,Попель,Анастасія,,f,1,,,popel_anastasiya_30785
 30786,Кропивницький,Григорій,,m,1,,,kropyvnytskyy_hryhoriy_30786
 30787,Кропивницька,Настя,,f,1,,,kropyvnytska_nastya_30787
+30788,Кульчицький,Михайло,Іванович,m,1,,,kulchytskyy_mykhaylo_ivanovych_30788
+30789,Кульчицька,Анастасія,Яцентіївна,f,1,,,kulchytska_anastasiya_yatsentiyivna_30789
 30790,Тустанівський,Семен,,m,2,,,tustanivskyy_semen_30790
 30824,Кропивницький,Григорій,Васильович,m,2,,,kropyvnytskyy_hryhoriy_vasylovych_30824
 30825,Кропивницька,Єфросинія,Андріївна,f,2,,,kropyvnytska_yefrosyniya_andriyivna_30825
@@ -2236,7 +2229,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 58281,Попель,?,,f,2,,,popel_58281
 58304,Матківський,Павло,Петрович,m,2,,,matkivskyy_pavlo_petrovych_58304
 58308,Матківський,Станіслав,Федорович,m,2,,,matkivskyy_stanislav_fedorovych_58308
-58310,Ільницький,Іван,Микитович,m,2,,,ilnytskyy_ivan_mykytovych_58310
+58310,Ільницький,Іван,,m,2,,,ilnytskyy_ivan_58310
 58336,Кульчицький,Іван,Михайлович,m,1,,,kulchytskyy_ivan_mykhaylovych_58336
 58356,Луцький,Степан,Григорович,m,2,,,lutskyy_stepan_hryhorovych_58356
 58358,Луцький,Ілля,Глібович,m,2,,,lutskyy_illya_hlibovych_58358
@@ -2274,8 +2267,7 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 60928,Кульчицький,Тарас,,m,1,,,kulchytskyy_taras_60928
 60930,Попель,Іван,,m,2,,,popel_ivan_60930
 60931,Попель,Марія,,f,2,,,popel_mariya_60931
-60950,Кульчицький,Прокіп,Михалкович,m,1,,,kulchytskyy_prokip_mykhalkovych_60950
-60951,Кульчицька,Аннуся,Василівна,f,1,,,kulchytska_annusya_vasylivna_60951
+60946,Созанський,Пилип,,m,2,,,sozanskyy_pylyp_60946
 60952,Кульчицький,Федір,Іванович,m,1,,,kulchytskyy_fedir_ivanovych_60952
 60953,Кульчицька,Марія,Гнатівна,f,1,,,kulchytska_mariya_hnativna_60953
 60954,,Семен,,m,1,,,semen_60954
@@ -2288,8 +2280,6 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 61013,Бориславська,Ольга,Олександрівна,f,1,,,boryslavska_olha_oleksandrivna_61013
 61014,Попель,Федір,,m,1,,,popel_fedir_61014
 61015,Попель,Феодора,Станіславівна,f,2,,,popel_feodora_stanislavivna_61015
-61042,Блажівський,Яцентій,Іванович,m,1,,,blazhivskyy_yatsentiy_ivanovych_61042
-61043,Блажівська,Ганна,Василівна,f,1,,,blazhivska_hanna_vasylivna_61043
 61188,Кальнофойський,Марк,Кузьмич,m,2,,,kalnofoyskyy_mark_kuzmych_61188
 61204,Луцький,Данило,,m,2,,,lutskyy_danylo_61204
 61205,Луцька,Ольга,Іванівна,f,2,,,lutska_olha_ivanivna_61205
@@ -2318,9 +2308,12 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 61490,Луцький,Михайло,Станіславович,m,1,,,lutskyy_mykhaylo_stanislavovych_61490
 61491,Луцька,Феодосія,,f,1,,,lutska_feodosiya_61491
 61492,Попель,Андрій,Петрович,m,2,,,popel_andriy_petrovych_61492
+61493,Попель,Феодора,Михайлівна,f,2,,,popel_feodora_mykhaylivna_61493
+61494,Попель,Яцентій,,m,1,,,popel_yatsentiy_61494
 61568,Попель,Олександр,,m,1,,,popel_oleksandr_61568
 61569,Попель,Марта,,f,1,,,popel_marta_61569
-61651,Попель,Феодора,Михайлівна,f,2,,,popel_feodora_mykhaylivna_61651
+61578,Блажівський,Яцентій,Іванович,m,1,,,blazhivskyy_yatsentiy_ivanovych_61578
+61579,Блажівська,Ганна,Василівна,f,1,,,blazhivska_hanna_vasylivna_61579
 61652,Кульчицький,Федір,Ілліч,m,2,,,kulchytskyy_fedir_illich_61652
 61656,Кульчицький,Данило,Михайлович,m,2,,,kulchytskyy_danylo_mykhaylovych_61656
 61657,Кульчицька,Марія,Тарасівна,f,2,,,kulchytska_mariya_tarasivna_61657
@@ -2409,8 +2402,6 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 116546,Попель,Василь,,m,2,,,popel_vasyl_116546
 116608,Матківський,Петро,,m,2,,,matkivskyy_petro_116608
 116616,Матківський,Федір,Петрович,m,2,,,matkivskyy_fedir_petrovych_116616
-116620,Ільницький,Микита,Федорович,m,2,,,ilnytskyy_mykyta_fedorovych_116620
-116621,Ільницька,Анастасія,,f,2,,,ilnytska_anastasiya_116621
 116712,Луцький,Григорій,,m,2,,,lutskyy_hryhoriy_116712
 116716,Луцький,Гліб,,m,2,,,lutskyy_hlib_116716
 116718,Корчинський,Василь,Петрович,m,2,,,korchynskyy_vasyl_petrovych_116718
@@ -2436,8 +2427,6 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 117705,Йордан-Стойовська,Катерина,,f,2,,,yordan_stoyovska_kateryna_117705
 120832,Кульчицький,?,,m,2,,,kulchytskyy_120832
 120840,Кульчицький,?,,m,2,,,kulchytskyy_120840
-121900,Кульчицький,Максим,Дашкович,m,1,,,kulchytskyy_maksym_dashkovych_121900
-121901,Кульчицька,Олюхна,Василівна,f,1,,,kulchytska_olyukhna_vasylivna_121901
 121904,Кульчицький,Іван,,m,1,,,kulchytskyy_ivan_121904
 121906,Монастирський,Гнат,,m,2,,,monastyrskyy_hnat_121906
 121907,Монастирська,Килина,,f,2,,,monastyrska_kylyna_121907
@@ -2530,7 +2519,6 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 233035,Ільницька,Софія,,f,2,,,ilnytska_sofiya_233035
 233056,Комарницький,Федір,,m,1,,,komarnytskyy_fedir_233056
 233072,Ільницький,Гнат,,m,2,,,ilnytskyy_hnat_233072
-233240,Ільницький,Федір,Миколайович,m,2,,,ilnytskyy_fedir_mykolayovych_233240
 233436,Корчинський,Петро,Григорович,m,2,,,korchynskyy_petro_hryhorovych_233436
 233437,Корчинська,Євдокія,Лаврентіївна,f,2,,,korchynska_yevdokiya_lavrentiyivna_233437
 234496,Журовський,Рафаїл,Сигізмундович,m,2,,,zhurovskyy_rafayil_syhizmundovych_234496
@@ -2597,7 +2585,6 @@ person_id,surname,name,patronymic,gender,status,photo_id,vital_status,profile_sl
 261957,Пацлавська,Марія,Іванівна,f,2,,,patslavska_mariya_ivanivna_261957
 262016,Пацлавський,Іван,,m,2,,,patslavskyy_ivan_262016
 262020,Брилинський,Іван,Конрадович,m,2,,,brylynskyy_ivan_konradovych_262020
-466480,Ільницький,Микола,,m,2,,,ilnytskyy_mykola_466480
 466872,Корчинський,Григорій,,m,2,,,korchynskyy_hryhoriy_466872
 466874,Підгородецький,Лаврентій,,m,2,,,pidhorodetskyy_lavrentiy_466874
 468992,Журовський,Сигізмунд,Іванович,m,2,,,zhurovskyy_syhizmund_ivanovych_468992
