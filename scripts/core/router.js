@@ -703,8 +703,11 @@ export class AppRouter {
 			if (treeViewEl) treeViewEl.classList.add("hidden");
 			if (fanChartViewEl) fanChartViewEl.classList.add("hidden");
 			if (tableViewEl) {
-				tableViewEl.style.opacity = "0";
-				tableViewEl.style.transition = "opacity 0.2s ease";
+				const wasVisible = !tableViewEl.classList.contains("hidden");
+				if (!wasVisible) {
+					tableViewEl.style.opacity = "0";
+					tableViewEl.style.transition = "opacity 0.2s ease";
+				}
 				tableViewEl.classList.remove("hidden");
 			}
 		} else if (mode === "profile") {
@@ -755,6 +758,7 @@ export class AppRouter {
 		if (mode !== "analytics") {
 			document.body.classList.remove("in-analytics");
 		}
+		document.body.classList.toggle("in-table-view", mode === "table");
 		
 		const fabBtn = document.getElementById("mobile-menu-btn");
 		if (fabBtn) {
@@ -868,16 +872,26 @@ export class AppRouter {
 		return "tree";
 	}
 
-	_renderTable() {
-		this._setUIVisibility("table");
+	_renderTable(id) {
 		const tableViewEl = document.getElementById("table-view");
+		const wasAlreadyVisible = Boolean(tableViewEl && !tableViewEl.classList.contains("hidden"));
+		this._setUIVisibility("table");
 		if (this.app.managers.tableView) {
 			const currentUrl = new URL(window.location);
 			const lineageMode = this.app.managers.lineage?.mode || currentUrl.searchParams.get("line") || "all";
-			this.app.managers.tableView.render(lineageMode);
-			requestAnimationFrame(() => {
-				if (tableViewEl) tableViewEl.style.opacity = "1";
+			this.app.managers.tableView.render(lineageMode, id, {
+				scroll: true,
+				behavior: wasAlreadyVisible ? "smooth" : "auto",
+				pulse: true,
+				announce: wasAlreadyVisible,
 			});
+			if (!wasAlreadyVisible && tableViewEl) {
+				requestAnimationFrame(() => {
+					tableViewEl.style.opacity = "1";
+				});
+			} else if (tableViewEl) {
+				tableViewEl.style.opacity = "1";
+			}
 		} else if (tableViewEl) {
 			tableViewEl.style.opacity = "1";
 		}
@@ -1130,7 +1144,7 @@ export class AppRouter {
 		} else if (viewParam === "circle" || viewParam === "fan") {
 			this._renderCircle(id, engine);
 		} else if (viewParam === "table") {
-			this._renderTable();
+			this._renderTable(id);
 		} else {
 			this._renderTree(id, engine);
 		}

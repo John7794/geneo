@@ -389,6 +389,17 @@ class App {
 		this.managers.gallery = new GalleryManager();
 		this.managers.breadcrumbs = new BreadcrumbManager({
 			onNavigate: this.navigateToId,
+			onActiveClick: (id) => {
+				const currentView = new URLSearchParams(window.location.search).get("view");
+				if (currentView === "table" && this.managers.tableView) {
+					this.managers.tableView.focusPerson(id, {
+						scroll: true,
+						behavior: "smooth",
+						pulse: true,
+						announce: true,
+					});
+				}
+			},
 		});
 		this.managers.navigation = new NavigationManager([], this.navigateToId);
 
@@ -430,6 +441,7 @@ class App {
 		this.managers.tableView = new TableViewManager(this.engine, {
 			getRootId: () => this.rootPersonId,
 			getLineage: () => this.managers.lineage,
+			onSelectPerson: (id) => this.navigateToId(id, false, "table"),
 		});
 
 		this.managers.relationship = new RelationshipManager(
@@ -580,6 +592,13 @@ class App {
 		e.preventDefault();
 		if (String(this.currentProfileId) !== String(this.rootPersonId)) {
 			this.navigateToId(this.rootPersonId);
+		} else if (new URLSearchParams(window.location.search).get("view") === "table") {
+			this.managers.tableView?.focusPerson(this.rootPersonId, {
+				scroll: true,
+				behavior: "smooth",
+				pulse: true,
+				announce: true,
+			});
 		}
 	}
 }

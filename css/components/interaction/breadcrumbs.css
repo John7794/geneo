@@ -57,6 +57,18 @@
 	pointer-events: none;
 }
 
+.breadcrumbs__link--active.breadcrumbs__link--refocusable {
+	border: none;
+	pointer-events: auto;
+	cursor: pointer;
+}
+
+.breadcrumbs__link--active.breadcrumbs__link--refocusable:hover,
+.breadcrumbs__link--active.breadcrumbs__link--refocusable:focus-visible {
+	background-color: var(--color-primary);
+	color: var(--color-text-inverse);
+}
+
 /* ==========================================
    3. ВИПАДАЮЧЕ МЕНЮ (DROPDOWN TRIGGER)
    ========================================== */

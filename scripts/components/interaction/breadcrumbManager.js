@@ -1,5 +1,6 @@
 // scripts/components/interaction/breadcrumbManager.js
 
+import { i18n } from "../../core/i18n.js";
 import { UI_CLASSES } from "../../core/uiClasses.js";
 import { escapeHtml } from "../../utils/helpers.js";
 import { getUrlIdentifier } from "../../utils/personUtils.js";
@@ -14,6 +15,8 @@ export class BreadcrumbManager {
 		this.onNavigate =
 			options.onNavigate ||
 			(() => console.warn("Breadcrumbs: onNavigate not provided"));
+		this.onActiveClick =
+			typeof options.onActiveClick === "function" ? options.onActiveClick : null;
 
 		this._handleGlobalClick = this._handleGlobalClick.bind(this);
 		this._handleScrollOrResize = this._handleScrollOrResize.bind(this);
@@ -247,12 +250,33 @@ export class BreadcrumbManager {
 			const itemWrapper = document.createElement("div");
 			itemWrapper.className = UI_CLASSES.breadcrumbsItemWrapper;
 
-			const link = document.createElement("a");
+			const canRefocusActive =
+				isLast &&
+				currentView === "table" &&
+				typeof this.onActiveClick === "function";
+
+			const link = document.createElement(canRefocusActive ? "button" : "a");
+			if (canRefocusActive) {
+				link.type = "button";
+			}
 			link.textContent = item.name || "Невідомо";
 
 			if (isLast) {
 				link.className = `${UI_CLASSES.breadcrumbsLink} ${UI_CLASSES.breadcrumbsLinkActive}`;
 				link.setAttribute("aria-current", "page");
+				if (canRefocusActive) {
+					link.classList.add("breadcrumbs__link--refocusable");
+					const tTitle = i18n.t("table.scrollToSelected");
+					link.title =
+						tTitle && tTitle !== "table.scrollToSelected"
+							? tTitle
+							: "Показати обрану особу в таблиці";
+					link.onclick = (e) => {
+						e.preventDefault();
+						e.stopPropagation();
+						this.onActiveClick(item.id);
+					};
+				}
 			} else {
 				const urlId = getUrlIdentifier(item.id, window.app?.engine) || item.id;
 				link.className = `${UI_CLASSES.breadcrumbsLink} ${UI_CLASSES.breadcrumbItem}`;

@@ -4,7 +4,7 @@ import { COLUMNS } from "../../core/dbSchema.js";
 import { i18n } from "../../core/i18n.js";
 import { escapeHtml } from "../../utils/helpers.js";
 import { normalizeGender } from "../../utils/genderUtils.js";
-import { getAvatarUrl, getEffectiveStatusMap, getUrlIdentifier, resolveStatus } from "../../utils/personUtils.js";
+import { getAvatarUrl, getEffectiveStatusMap, getUrlIdentifier, resolveRealId, resolveStatus } from "../../utils/personUtils.js";
 import { ensureIndexes } from "../../utils/profileUtils.js";
 
 const CYRILLIC_COLLATOR = new Intl.Collator("uk", {
@@ -236,7 +236,7 @@ function formatGenerationHeaderLabel(gen) {
 export class TableViewManager {
 	/**
 	 * @param {object} engine - FamilyEngine
-	 * @param {object} callbacks - { getRootId?: () => string, getLineage?: () => object }
+	 * @param {object} callbacks - { getRootId?: () => string, getLineage?: () => object, onSelectPerson?: (id: string) => void }
 	 */
 	constructor(engine, callbacks = {}) {
 		this.engine = engine;
@@ -254,6 +254,11 @@ export class TableViewManager {
 		this._collapsedGroups = new Set();
 		this._isDomBuilt = false;
 		this._theadResizeObserver = null;
+		this._activePersonId = null;
+		this._activeRowEl = null;
+		this._suppressNextScrollForId = null;
+		this._pulseTimer = null;
+		this._cancelScrollAdjust = null;
 
 		this._handleSortClick = this._handleSortClick.bind(this);
 		this._handleGenOrderClick = this._handleGenOrderClick.bind(this);
@@ -362,6 +367,7 @@ export class TableViewManager {
 		this.titleEl = this.container.querySelector("#table-view-heading-title");
 		this.countEl = this.container.querySelector("#table-view-count");
 		this.statusEl = this.container.querySelector("#table-sort-status");
+		this.wrapperEl = this.container.querySelector(".geneo-table-wrapper");
 		this.tableEl = this.container.querySelector("#geneo-people-table");
 		this.theadEl = this.container.querySelector("#geneo-table-head");
 		this.captionEl = this.container.querySelector("#table-view-caption");
@@ -424,11 +430,34 @@ export class TableViewManager {
 
 	_handleTableClick(e) {
 		const groupBtn = e.target.closest(".geneo-table-group-btn");
-		if (!groupBtn) return;
-		const tbody = groupBtn.closest("tbody.geneo-table-group");
-		const keyStr = tbody?.dataset?.genGroup;
-		if (keyStr === undefined) return;
-		this.toggleGroup(keyStr);
+		if (groupBtn) {
+			const tbody = groupBtn.closest("tbody.geneo-table-group");
+			const keyStr = tbody?.dataset?.genGroup;
+			if (keyStr !== undefined) {
+				this.toggleGroup(keyStr);
+			}
+			return;
+		}
+
+		// Клік по рядку (поза посиланням імені/кнопкою) синхронізує хлібні крихти та активну особу в таблиці
+		if (e.target.closest("a, button, .js-open-person-popup")) return;
+		if (typeof window !== "undefined" && window.getSelection?.()?.toString().trim()) return;
+
+		const row = e.target.closest('tr.table-person-row[data-navigable="1"]');
+		const personId = row?.dataset?.personId;
+		if (!personId) return;
+
+		if (String(personId) === String(this._activePersonId)) {
+			this.focusPerson(personId, { scroll: false, pulse: true, announce: false });
+			return;
+		}
+
+		if (typeof this.callbacks?.onSelectPerson === "function") {
+			this._suppressNextScrollForId = String(personId);
+			this.callbacks.onSelectPerson(personId);
+		} else {
+			this.focusPerson(personId, { scroll: false, pulse: true, announce: false });
+		}
 	}
 
 	_handleBulkToggleClick() {
@@ -447,6 +476,9 @@ export class TableViewManager {
 		if (this.genOrder === order) return;
 		this.genOrder = order;
 		this._applyCurrentOrder(announce);
+		if (this._activePersonId) {
+			this.focusPerson(this._activePersonId, { scroll: true, behavior: "smooth", pulse: false, announce: false });
+		}
 	}
 
 	_getOrderedGenGroups() {
@@ -568,7 +600,11 @@ export class TableViewManager {
 		this._datasetSignature = null;
 		this._buildShell();
 		if (this.container && !this.container.classList.contains("hidden")) {
-			this.render(this.lineageMode);
+			this.render(this.lineageMode, this._activePersonId, {
+				scroll: Boolean(this._activePersonId),
+				behavior: "auto",
+				pulse: false,
+			});
 		}
 	}
 
@@ -578,7 +614,11 @@ export class TableViewManager {
 		this.lineageMode = normalized;
 		this._datasetSignature = null;
 		if (this.container && !this.container.classList.contains("hidden")) {
-			this.render(this.lineageMode);
+			this.render(this.lineageMode, this._activePersonId, {
+				scroll: Boolean(this._activePersonId),
+				behavior: "auto",
+				pulse: false,
+			});
 		}
 	}
 
@@ -603,6 +643,14 @@ export class TableViewManager {
 		}
 
 		this._applyCurrentOrder(announce);
+		if (this._activePersonId) {
+			this.focusPerson(this._activePersonId, {
+				scroll: true,
+				behavior: "smooth",
+				pulse: false,
+				announce: false,
+			});
+		}
 	}
 
 	/**
@@ -848,6 +896,16 @@ export class TableViewManager {
 				);
 
 			const isProfileAllowed = Boolean(id && !id.includes(".") && !id.toLowerCase().startsWith("f"));
+			const rawStatusLower = String(row[cStat] ?? row.status ?? "").toLowerCase().trim();
+			const isRestrictedStatus =
+				id !== rootId &&
+				(rawStatusLower.includes("isolated") ||
+					rawStatusLower.includes("ізольован") ||
+					rawStatusLower.includes("indirect") ||
+					rawStatusLower.includes("непрям") ||
+					rawStatusLower.includes("acquaintance") ||
+					rawStatusLower.includes("знайом"));
+			const isNavigable = isProfileAllowed && !isRestrictedStatus;
 			const urlIdentifier = isProfileAllowed ? (getUrlIdentifier(id, engine) || id) : id;
 
 			items.push({
@@ -865,6 +923,7 @@ export class TableViewManager {
 				status,
 				source: "basic",
 				isProfileAllowed,
+				isNavigable,
 				urlIdentifier,
 				generation: null,
 			});
@@ -886,6 +945,16 @@ export class TableViewManager {
 		tr.className = "table-person-row geneo-table-row";
 		tr.dataset.key = item.key;
 		tr.dataset.status = item.status || "confirmed";
+		if (item.id) {
+			tr.dataset.personId = item.id;
+		}
+		if (item.isNavigable) {
+			tr.dataset.navigable = "1";
+		}
+		const displayName = [item.surname, item.name, item.patronymic].filter(Boolean).join(" ").trim();
+		if (displayName) {
+			tr.dataset.displayName = displayName;
+		}
 		if (!item.hasExplicitIndex) {
 			tr.dataset.fallbackIndex = "1";
 		}
@@ -1208,11 +1277,255 @@ export class TableViewManager {
 		}
 	}
 
+	_cancelPendingScrollCorrection() {
+		if (typeof this._cancelScrollAdjust === "function") {
+			this._cancelScrollAdjust();
+			this._cancelScrollAdjust = null;
+		}
+	}
+
+	_resolvePersonRow(personId) {
+		const raw = cleanValue(personId);
+		if (!raw) return null;
+
+		if (this._rowMap.has(raw)) {
+			return { key: raw, row: this._rowMap.get(raw) };
+		}
+
+		if (this.engine) {
+			const resolved = cleanValue(resolveRealId(raw, this.engine));
+			if (resolved && this._rowMap.has(resolved)) {
+				return { key: resolved, row: this._rowMap.get(resolved) };
+			}
+		}
+
+		return null;
+	}
+
+	_getStickyTopOffset(row) {
+		let offset = 0;
+		if (this.theadEl && typeof window !== "undefined") {
+			const theadStyle = window.getComputedStyle(this.theadEl);
+			if (theadStyle.display !== "none") {
+				offset += this.theadEl.getBoundingClientRect().height || 0;
+			}
+		}
+		if (this.sortMode === "generations" && row) {
+			const groupTbody = row.closest("tbody.geneo-table-group");
+			const groupHeader = groupTbody?.querySelector(".geneo-table-group-row");
+			if (groupHeader) {
+				offset += groupHeader.getBoundingClientRect().height || 0;
+			}
+		}
+		return Math.round(offset);
+	}
+
+	_scrollRowIntoView(row, { behavior = "smooth" } = {}) {
+		const wrapper = this.wrapperEl;
+		if (!row || !wrapper || !row.isConnected) return;
+
+		this._cancelPendingScrollCorrection();
+
+		const prefersReducedMotion =
+			typeof window !== "undefined" &&
+			typeof window.matchMedia === "function" &&
+			window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+		const effectiveBehavior = prefersReducedMotion ? "auto" : behavior;
+
+		const computeTargetScrollTop = () => {
+			const wrapperRect = wrapper.getBoundingClientRect();
+			const rowRect = row.getBoundingClientRect();
+			const stickyOffset = this._getStickyTopOffset(row);
+			const visibleHeight = Math.max(wrapper.clientHeight - stickyOffset, rowRect.height);
+			const idealOffsetFromTop =
+				stickyOffset + Math.max(16, Math.round((visibleHeight - rowRect.height) * 0.35));
+			const rawTarget = wrapper.scrollTop + (rowRect.top - wrapperRect.top) - idealOffsetFromTop;
+			const maxScrollTop = Math.max(0, wrapper.scrollHeight - wrapper.clientHeight);
+			return Math.max(0, Math.min(maxScrollTop, Math.round(rawTarget)));
+		};
+
+		const isRowComfortablyVisible = () => {
+			const wrapperRect = wrapper.getBoundingClientRect();
+			const rowRect = row.getBoundingClientRect();
+			const stickyOffset = this._getStickyTopOffset(row);
+			const minTop = wrapperRect.top + stickyOffset + 8;
+			const maxBottom = wrapperRect.bottom - 12;
+			return rowRect.top >= minTop && rowRect.bottom <= maxBottom;
+		};
+
+		let cancelled = false;
+		let timeoutId = null;
+		let rafId = null;
+		let attemptsLeft = 2;
+
+		const onUserInteract = () => {
+			cleanup();
+		};
+
+		const onScrollEnd = () => {
+			if (cancelled) return;
+			if (timeoutId !== null) {
+				clearTimeout(timeoutId);
+				timeoutId = null;
+			}
+			verifyAndAdjust();
+		};
+
+		const cleanup = () => {
+			if (cancelled) return;
+			cancelled = true;
+			if (timeoutId !== null) {
+				clearTimeout(timeoutId);
+				timeoutId = null;
+			}
+			if (rafId !== null) {
+				cancelAnimationFrame(rafId);
+				rafId = null;
+			}
+			wrapper.removeEventListener("wheel", onUserInteract);
+			wrapper.removeEventListener("touchstart", onUserInteract);
+			wrapper.removeEventListener("pointerdown", onUserInteract);
+			wrapper.removeEventListener("scrollend", onScrollEnd);
+			if (this._cancelScrollAdjust === cleanup) {
+				this._cancelScrollAdjust = null;
+			}
+		};
+
+		const verifyAndAdjust = () => {
+			if (cancelled || !row.isConnected) {
+				cleanup();
+				return;
+			}
+			// Перевіряємо, чи рядок не змістився через content-visibility: auto після далекого скролу
+			if (isRowComfortablyVisible() || attemptsLeft <= 0) {
+				cleanup();
+				return;
+			}
+			attemptsLeft--;
+			const correctedTop = computeTargetScrollTop();
+			const diff = Math.abs(wrapper.scrollTop - correctedTop);
+			if (diff <= 6) {
+				cleanup();
+				return;
+			}
+			wrapper.scrollTo({ top: correctedTop, behavior: effectiveBehavior });
+			scheduleVerification();
+		};
+
+		const scheduleVerification = () => {
+			if (cancelled) return;
+			if (effectiveBehavior === "auto") {
+				rafId = requestAnimationFrame(() => {
+					rafId = null;
+					verifyAndAdjust();
+				});
+			} else {
+				timeoutId = setTimeout(() => {
+					timeoutId = null;
+					verifyAndAdjust();
+				}, 550);
+			}
+		};
+
+		this._cancelScrollAdjust = cleanup;
+		wrapper.addEventListener("wheel", onUserInteract, { passive: true });
+		wrapper.addEventListener("touchstart", onUserInteract, { passive: true });
+		wrapper.addEventListener("pointerdown", onUserInteract, { passive: true });
+		if (effectiveBehavior === "smooth") {
+			wrapper.addEventListener("scrollend", onScrollEnd);
+		}
+
+		const initialTarget = computeTargetScrollTop();
+		wrapper.scrollTo({ top: initialTarget, behavior: effectiveBehavior });
+		scheduleVerification();
+	}
+
+	/**
+	 * Підсвічує цільову особу в таблиці, автоматично розгортає її покоління (якщо згорнуте)
+	 * та прокручує контейнер таблиці до відповідного рядка.
+	 * @param {string|null} personId
+	 * @param {object} options
+	 * @returns {boolean}
+	 */
+	focusPerson(personId, options = {}) {
+		const {
+			scroll = true,
+			behavior = "smooth",
+			pulse = true,
+			announce = false,
+		} = options;
+
+		if (this._pulseTimer) {
+			clearTimeout(this._pulseTimer);
+			this._pulseTimer = null;
+		}
+
+		if (this._activeRowEl) {
+			this._activeRowEl.classList.remove("is-active-person", "is-target-pulse");
+			this._activeRowEl.removeAttribute("aria-current");
+			this._activeRowEl = null;
+		}
+
+		const match = this._resolvePersonRow(personId);
+		if (!match) {
+			this._activePersonId = null;
+			return false;
+		}
+
+		const { key, row } = match;
+		this._activePersonId = key;
+		this._activeRowEl = row;
+
+		// Якщо режим "За поколіннями" і група цільової особи згорнута — розгортаємо її перед скролом
+		if (this.sortMode === "generations") {
+			const groupTbody = row.closest("tbody.geneo-table-group");
+			const groupKey = groupTbody?.dataset?.genGroup;
+			if (groupKey !== undefined && this._collapsedGroups.has(groupKey)) {
+				const group = this._genGroups.find((g) => g.keyStr === groupKey);
+				if (group) {
+					this._collapsedGroups.delete(groupKey);
+					this._applyGroupCollapsedState(group, false, true);
+					this._syncBulkToggleState();
+				}
+			}
+		}
+
+		row.classList.add("is-active-person");
+		row.setAttribute("aria-current", "true");
+
+		if (pulse) {
+			row.classList.remove("is-target-pulse");
+			void row.offsetWidth;
+			row.classList.add("is-target-pulse");
+			this._pulseTimer = setTimeout(() => {
+				row.classList.remove("is-target-pulse");
+				this._pulseTimer = null;
+			}, 1400);
+		}
+
+		if (scroll) {
+			this._scrollRowIntoView(row, { behavior });
+		}
+
+		if (announce && this.statusEl) {
+			const personName = row.dataset.displayName || key;
+			this.statusEl.textContent = this._t(
+				"table.statusFocused",
+				`Показано в таблиці: ${personName}`,
+				{ name: personName },
+			);
+		}
+
+		return true;
+	}
+
 	/**
 	 * Рендерить таблицю роду (перевикористовує кеш рядків, якщо набір даних не змінився).
 	 * @param {string|null} lineageMode
+	 * @param {string|null|undefined} activePersonId
+	 * @param {object} focusOptions
 	 */
-	render(lineageMode = null) {
+	render(lineageMode = null, activePersonId = undefined, focusOptions = {}) {
 		if (!this.engine || !this.container) return;
 		if (!this._isDomBuilt) this._buildShell();
 
@@ -1230,9 +1543,29 @@ export class TableViewManager {
 		} else {
 			this._syncStickyHeaderOffset();
 		}
+
+		const targetId = activePersonId !== undefined ? activePersonId : this._activePersonId;
+		if (targetId) {
+			const resolvedTarget = cleanValue(resolveRealId(targetId, this.engine)) || cleanValue(targetId);
+			const suppressScroll =
+				this._suppressNextScrollForId !== null &&
+				(this._suppressNextScrollForId === cleanValue(targetId) ||
+					this._suppressNextScrollForId === resolvedTarget);
+			this._suppressNextScrollForId = null;
+
+			this.focusPerson(targetId, {
+				...focusOptions,
+				scroll: suppressScroll ? false : (focusOptions.scroll ?? true),
+			});
+		}
 	}
 
 	destroy() {
+		this._cancelPendingScrollCorrection();
+		if (this._pulseTimer) {
+			clearTimeout(this._pulseTimer);
+			this._pulseTimer = null;
+		}
 		document.removeEventListener("i18n:languageChanged", this._handleLanguageChange);
 		window.removeEventListener("resize", this._syncStickyHeaderOffset);
 		if (this._theadResizeObserver) {
@@ -1254,5 +1587,7 @@ export class TableViewManager {
 		this._clearTableGroups();
 		this._rowMap.clear();
 		this._collapsedGroups.clear();
+		this._activeRowEl = null;
+		this._activePersonId = null;
 	}
 }

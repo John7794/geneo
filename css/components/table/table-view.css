@@ -84,9 +84,77 @@
 	width: auto;
 }
 
+.table-view {
+	--table-row-active-bg: rgba(37, 99, 235, 0.09);
+	--table-row-active-hover-bg: rgba(37, 99, 235, 0.13);
+	--table-row-pulse-bg: rgba(37, 99, 235, 0.28);
+}
+
+:root.theme-dark .table-view {
+	--table-row-active-bg: rgba(59, 130, 246, 0.18);
+	--table-row-active-hover-bg: rgba(59, 130, 246, 0.24);
+	--table-row-pulse-bg: rgba(59, 130, 246, 0.42);
+}
+
 .table-person-row {
 	content-visibility: auto;
 	contain-intrinsic-block-size: 46px;
+	scroll-margin-top: calc(var(--geneo-table-thead-h, 41px) + 52px);
+}
+
+.table-person-row[data-navigable="1"] {
+	cursor: pointer;
+}
+
+.table-view .geneo-table tbody tr.table-person-row.is-active-person th,
+.table-view .geneo-table tbody tr.table-person-row.is-active-person td {
+	background: var(--table-row-active-bg);
+}
+
+.table-view .geneo-table tbody tr.table-person-row.is-active-person:hover th,
+.table-view .geneo-table tbody tr.table-person-row.is-active-person:hover td {
+	background: var(--table-row-active-hover-bg);
+}
+
+.table-view .geneo-table tbody tr.table-person-row.is-active-person td.table-cell-index {
+	box-shadow: inset 3px 0 0 var(--color-primary);
+	color: var(--color-primary);
+	font-weight: 600;
+}
+
+.table-person-row.is-active-person .table-person-link {
+	color: var(--color-primary);
+	font-weight: 600;
+}
+
+.table-person-row.is-active-person .table-person-avatar {
+	border-color: var(--color-primary);
+}
+
+:root.theme-dark .table-view .geneo-table tbody tr.table-person-row.is-active-person td.table-cell-index,
+:root.theme-dark .table-person-row.is-active-person .table-person-link {
+	color: #93c5fd;
+}
+
+@keyframes tableRowTargetPulse {
+	0% {
+		background-color: var(--table-row-pulse-bg);
+	}
+	100% {
+		background-color: var(--table-row-active-bg);
+	}
+}
+
+.table-view .geneo-table tbody tr.table-person-row.is-target-pulse th,
+.table-view .geneo-table tbody tr.table-person-row.is-target-pulse td {
+	animation: tableRowTargetPulse 1.3s ease-out;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.table-view .geneo-table tbody tr.table-person-row.is-target-pulse th,
+	.table-view .geneo-table tbody tr.table-person-row.is-target-pulse td {
+		animation: none;
+	}
 }
 
 .table-cell-index {
@@ -272,6 +340,21 @@
 		border-bottom: 1px solid var(--table-border);
 	}
 
+	.table-view .table-person-row.is-active-person {
+		background: var(--table-row-active-bg);
+		box-shadow: inset 3px 0 0 var(--color-primary);
+	}
+
+	.table-view .table-person-row.is-target-pulse {
+		animation: tableRowTargetPulse 1.3s ease-out;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.table-view .table-person-row.is-target-pulse {
+			animation: none;
+		}
+	}
+
 	.table-view .table-person-row th,
 	.table-view .table-person-row td {
 		padding: 3px 0;
@@ -281,8 +364,12 @@
 	}
 
 	.table-view .table-person-row:hover th,
-	.table-view .table-person-row:hover td {
+	.table-view .table-person-row:hover td,
+	.table-view .geneo-table tbody tr.table-person-row.is-active-person th,
+	.table-view .geneo-table tbody tr.table-person-row.is-active-person td {
 		background: transparent;
+		box-shadow: none;
+		animation: none;
 	}
 
 	.table-cell-index::before {
