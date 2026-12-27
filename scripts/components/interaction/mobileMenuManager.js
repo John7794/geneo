@@ -239,9 +239,6 @@ export class MobileMenuManager {
 			case "audit":
 				document.getElementById("btn-tree-audit")?.click();
 				break;
-			case "ai":
-				document.getElementById("btn-ai")?.click();
-				break;
 			case "analytics":
 				document.body.classList.add("in-analytics");
 				if (this.fabBtn) this.fabBtn.style.setProperty("display", "none", "important");

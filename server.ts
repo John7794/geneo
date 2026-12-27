@@ -3,7 +3,6 @@ import zlib from "zlib";
 import { exec } from "child_process";
 import { promisify } from "util";
 const execAsync = promisify(exec);
-import { GoogleGenAI } from "@google/genai";
 import express from "express";
 import compression from "compression";
 import path from "path";
@@ -226,193 +225,6 @@ const resolveDataFile = (rel: string) => {
   }
   return path.join(ACTIVE_DATA_DIR, rel);
 };
-
-// Оптимізований повнотекстовий RAG-контекст для Gemini AI
-let _aiDataCache: {
-  basicMap: Map<string, any>;
-  namesMap: Map<string, string>;
-  datesMap: Map<string, any>;
-  kinship: any;
-  totalProfiles: number;
-} | null = null;
-
-function loadAiDataCache() {
-  if (_aiDataCache) return _aiDataCache;
-  try {
-    const basicPath = resolveDataFile("db/uk/basic.csv");
-    const namesPath = resolveDataFile("db/uk/names.csv");
-    const birthPath = resolveDataFile("db/uk/birth.csv");
-    const deathPath = resolveDataFile("db/uk/death.csv");
-    const kinshipPath = resolveDataFile("kinship.json");
-
-    if (!fs.existsSync(basicPath)) return null;
-
-    const basicLines = fs.readFileSync(basicPath, "utf8").split("\n");
-    const namesLines = fs.existsSync(namesPath) ? fs.readFileSync(namesPath, "utf8").split("\n") : [];
-    const birthLines = fs.existsSync(birthPath) ? fs.readFileSync(birthPath, "utf8").split("\n") : [];
-    const deathLines = fs.existsSync(deathPath) ? fs.readFileSync(deathPath, "utf8").split("\n") : [];
-    
-    let kinship: any = null;
-    if (fs.existsSync(kinshipPath)) {
-      try { kinship = JSON.parse(fs.readFileSync(kinshipPath, "utf8")); } catch (e) {}
-    }
-
-    const basicMap = new Map<string, any>();
-    for (let i = 1; i < basicLines.length; i++) {
-      const line = basicLines[i].trim();
-      if (!line) continue;
-      const parts = line.split(",");
-      const id = parts[0]?.trim();
-      if (id) {
-        basicMap.set(id, {
-          id,
-          surname: parts[1]?.trim() || "",
-          name: parts[2]?.trim() || "",
-          patronymic: parts[3]?.trim() || "",
-          gender: parts[4]?.trim() || "",
-          raw: line
-        });
-      }
-    }
-
-    const namesMap = new Map<string, string>();
-    for (let i = 1; i < namesLines.length; i++) {
-      const line = namesLines[i].trim();
-      if (!line) continue;
-      const parts = line.split(",");
-      const id = parts[0]?.trim();
-      if (id) namesMap.set(id, line);
-    }
-
-    const datesMap = new Map<string, any>();
-    for (let i = 1; i < birthLines.length; i++) {
-      const parts = birthLines[i].trim().split(",");
-      const id = parts[0]?.trim();
-      const year = parts[7]?.trim();
-      const place = parts[8]?.trim();
-      if (id && year) {
-        datesMap.set(id, { birthYear: year, birthPlace: place });
-      }
-    }
-    for (let i = 1; i < deathLines.length; i++) {
-      const parts = deathLines[i].trim().split(",");
-      const id = parts[0]?.trim();
-      const year = parts[6]?.trim();
-      const cause = parts[7]?.trim();
-      if (id) {
-        const prev = datesMap.get(id) || {};
-        if (year) prev.deathYear = year;
-        if (cause) prev.deathCause = cause;
-        datesMap.set(id, prev);
-      }
-    }
-
-    _aiDataCache = {
-      basicMap,
-      namesMap,
-      datesMap,
-      kinship,
-      totalProfiles: basicMap.size
-    };
-    return _aiDataCache;
-  } catch (err) {
-    console.error("loadAiDataCache error:", err);
-    return null;
-  }
-}
-
-function getAiContext(profileId?: string, query: string = ""): string {
-  try {
-    const cache = loadAiDataCache();
-    if (!cache) return "";
-
-    const { basicMap, namesMap, datesMap, kinship, totalProfiles } = cache;
-    const matchedIds = new Set<string>();
-
-    if (profileId && basicMap.has(String(profileId).trim())) {
-      matchedIds.add(String(profileId).trim());
-    }
-
-    // Лексичний пошук персон за запитом користувача
-    if (query && query.trim()) {
-      const stopWords = new Set(["про", "і", "та", "в", "у", "на", "де", "як", "хто", "що", "пошукай", "знайди", "інформацію", "розкажи", "чи", "є", "був", "була", "його", "її", "мені", "яка", "який", "яке", "які"]);
-      const rawTokens = query.toLowerCase()
-        .replace(/[.,\/#!$%\^&\*;:{}=\-_`~()?"'«»]/g, " ")
-        .split(/\s+/)
-        .map((t) => t.trim())
-        .filter((t) => t.length >= 3 && !stopWords.has(t));
-
-      const stems: string[] = [];
-      for (const tok of rawTokens) {
-        const stem = tok.replace(/(ою|ею|ям|ем|ом|ів|их|им|ій|ої|их|ого|ему|ому|ами|ями|ах|ях|а|я|у|ю|е|є|и|і|о)$/, "");
-        stems.push(stem.length >= 3 ? stem : tok);
-        stems.push(tok);
-      }
-
-      for (const [id, p] of basicMap.entries()) {
-        const fullName = `${p.surname} ${p.name} ${p.patronymic}`.toLowerCase();
-        const altNames = (namesMap.get(id) || "").toLowerCase();
-        const lNorm = (fullName + " " + altNames).replace(/і/g, "и").replace(/ія/g, "іа");
-
-        const matches = stems.some((s) => {
-          const sNorm = s.replace(/і/g, "и").replace(/ія/g, "іа");
-          return fullName.includes(s) || altNames.includes(s) || lNorm.includes(sNorm);
-        });
-
-        if (matches) {
-          matchedIds.add(id);
-          if (matchedIds.size >= 15) break;
-        }
-      }
-    }
-
-    const outputSections: string[] = [];
-    outputSections.push(`ЗАГАЛЬНА СТАТИСТИКА РОДОВОДУ: База містить ${totalProfiles} осіб, понад 1600 сімей. Документальні записи з XVI по XXI століття.`);
-
-    if (matchedIds.size > 0) {
-      outputSections.push(`\nРЕЛЕВАНТНІ ПЕРСОНИ ТА РОДИННІ ЗВ'ЯЗКИ З БАЗИ РОДОВОДУ (${matchedIds.size} осіб):`);
-      for (const id of matchedIds) {
-        const p = basicMap.get(id);
-        if (!p) continue;
-        const dates = datesMap.get(id) || {};
-        const namesLine = namesMap.get(id);
-
-        let relText = "";
-        if (kinship && kinship[id]) {
-          const k = kinship[id];
-          const bioParents = (k.p?.bio || "").trim().split(/\s+/).filter(Boolean).map((pid: string) => {
-            const par = basicMap.get(pid);
-            return par ? `${par.surname} ${par.name} (ID: ${pid})` : `ID: ${pid}`;
-          });
-          const spouses = (k.m_map || []).map((m: any) => {
-            const sp = basicMap.get(m.spouseId);
-            return sp ? `${sp.surname} ${sp.name} (ID: ${m.spouseId})` : `ID: ${m.spouseId}`;
-          });
-          const grandparents = (k.gp?.f || "").trim().split(/\s+/).filter(Boolean).map((pid: string) => {
-            const gp = basicMap.get(pid);
-            return gp ? `${gp.surname} ${gp.name} (ID: ${pid})` : `ID: ${pid}`;
-          });
-
-          if (bioParents.length) relText += `\n   - Батьки: ${bioParents.join(", ")}`;
-          if (grandparents.length) relText += `\n   - Дідусь/бабуся по батькові: ${grandparents.join(", ")}`;
-          if (spouses.length) relText += `\n   - Подружжя: ${spouses.join(", ")}`;
-        }
-
-        outputSections.push(`
-• Особа ID=${p.id}: ${p.surname} ${p.name} ${p.patronymic || ""} (${p.gender === "f" ? "жінка" : "чоловік"})
-   - Роки життя: ${dates.birthYear || "?"} — ${dates.deathYear || "?"}${dates.deathCause ? ` (причина смерті: ${dates.deathCause})` : ""}
-   - Місце народження: ${dates.birthPlace || "Не вказано"}${namesLine ? `\n   - Додаткові / дівочі імена: ${namesLine}` : ""}${relText}`);
-      }
-    } else {
-      outputSections.push("\nТочних імен за запитом не виявлено. Використовуй загальний генеалогічний аналіз або підкажи користувачеві як уточнити запит.");
-    }
-
-    return outputSections.join("\n");
-  } catch (e) {
-    console.error("Error reading AI context:", e);
-    return "";
-  }
-}
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
@@ -872,26 +684,8 @@ async function checkCanShare(req: express.Request): Promise<boolean> {
   return isAuthorOwnerEmail(user);
 }
 
-// In-memory rate limiting для AI консультанта та автентифікації
-const aiRateLimitMap = new Map<string, { count: number; resetTime: number }>();
+// In-memory rate limiting для автентифікації
 const authRateLimitMap = new Map<string, { count: number; resetTime: number }>();
-
-function checkAiRateLimit(identifier: string): boolean {
-  const now = Date.now();
-  const windowMs = 60 * 1000; // 1 хвилина
-  const maxRequests = 15; // максимум 15 запитів на хвилину
-
-  const record = aiRateLimitMap.get(identifier);
-  if (!record || now > record.resetTime) {
-    aiRateLimitMap.set(identifier, { count: 1, resetTime: now + windowMs });
-    return true;
-  }
-  if (record.count >= maxRequests) {
-    return false;
-  }
-  record.count++;
-  return true;
-}
 
 function checkAuthRateLimit(req: express.Request): boolean {
   const forwarded = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim();
@@ -915,9 +709,6 @@ function checkAuthRateLimit(req: express.Request): boolean {
 if (typeof setInterval !== "undefined") {
   const timer = setInterval(() => {
     const now = Date.now();
-    for (const [key, val] of aiRateLimitMap.entries()) {
-      if (now > val.resetTime) aiRateLimitMap.delete(key);
-    }
     for (const [key, val] of authRateLimitMap.entries()) {
       if (now > val.resetTime) authRateLimitMap.delete(key);
     }
@@ -2663,121 +2454,6 @@ if (process.env.NODE_ENV !== "production") {
   const rootAssetsPath = path.join(process.cwd(), "assets");
   app.use("/assets", express.static(rootAssetsPath));
 }
-
-// AI Консультант з оптимізованим контекстом, автентифікацією, fallback моделей та лімітами
-app.post("/api/gemini/chat", async (req, res) => {
-  try {
-    const user = getAuthenticatedUser(req);
-    const clientApiKey = (req.headers["x-gemini-api-key"] as string) || (req.body.apiKey as string);
-
-    // Дозволяємо доступ авторизованим користувачам або тим, хто надав власний ключ
-    if (!user && !clientApiKey && process.env.NODE_ENV === "production") {
-      return res.status(401).json({ error: "Потрібна авторизація для використання AI консультанта (або вкажіть власний безкоштовний API-ключ у ⚙️ Налаштуваннях AI)." });
-    }
-
-    if (user && !checkAiRateLimit(user) && !clientApiKey) {
-      return res.status(429).json({ error: "Забагато запитів до AI. Будь ласка, зачекайте хвилину перед наступним запитом." });
-    }
-
-    const apiKey = clientApiKey || process.env.GEMINI_API_KEY;
-    if (!apiKey) {
-      return res.status(400).json({
-        error: "GEMINI_API_KEY не налаштовано на сервері. Будь ласка, додайте свій безкоштовний ключ у ⚙️ Налаштуваннях AI."
-      });
-    }
-
-    const prompt = req.body.prompt;
-    if (!prompt || typeof prompt !== "string" || !prompt.trim()) {
-      return res.status(400).json({ error: "Текст запиту не може бути порожнім." });
-    }
-    if (prompt.length > 3000) {
-      return res.status(400).json({ error: "Запит занадто довгий (максимум 3000 символів)." });
-    }
-
-    const ai = new GoogleGenAI({
-      apiKey: apiKey,
-      httpOptions: { headers: { "User-Agent": "geneo-ai-assistant" } },
-    });
-
-    const rawHistory = Array.isArray(req.body.history) ? req.body.history.slice(-8) : [];
-    const currentProfileId = req.body.currentProfileId && typeof req.body.currentProfileId === "string" ? req.body.currentProfileId : undefined;
-
-    let contents: any[] = [];
-    for (const msg of rawHistory) {
-      if (msg && typeof msg.text === "string") {
-        contents.push({ role: msg.role === "user" ? "user" : "model", parts: [{ text: msg.text.slice(0, 2500) }] });
-      }
-    }
-    contents.push({ role: "user", parts: [{ text: prompt.trim() }] });
-
-    // Отримуємо сфокусований контекст за запитом та поточною персоною
-    const focusedContext = getAiContext(currentProfileId, prompt);
-
-    const userModel = req.body.model || (req.headers["x-gemini-model"] as string) || process.env.GEMINI_MODEL || "gemini-2.5-flash";
-    const modelsToTry = [
-      userModel,
-      "gemini-2.5-flash",
-      "gemini-1.5-flash",
-      "gemini-2.0-flash",
-    ].filter((m, i, arr) => m && arr.indexOf(m) === i && m !== "gemini-3.8-flash");
-
-    let response: any = null;
-    let usedModel = modelsToTry[0];
-    let lastError: any = null;
-
-    for (const modelName of modelsToTry) {
-      try {
-        usedModel = modelName;
-        response = await ai.models.generateContent({
-          model: modelName,
-          contents: contents,
-          config: {
-            systemInstruction:
-              "You are a helpful Ukrainian genealogical AI assistant named Geneo AI. " +
-              "Help the user discover their family tree, find ancestors, explain relationships, analyze surnames, and find historical archival evidence. " +
-              "Answer informatively, politely, and structured in Ukrainian.\n\n" +
-              (currentProfileId
-                ? `Користувач зараз переглядає профіль персони з ID=${currentProfileId}. Враховуй це, якщо питання стосується 'цієї людини' або її родинних зв'язків.\n`
-                : "") +
-              (focusedContext ? `АРХІВНІ ДАНІ РОДИННОГО ДЕРЕВА:\n${focusedContext}` : ""),
-          },
-        });
-
-        if (response && response.text) {
-          break; // Успішно отримано відповідь
-        }
-      } catch (err: any) {
-        lastError = err;
-        console.warn(`[Gemini] Model ${modelName} returned error:`, err?.message || err);
-        // Продовжуємо спробу з наступною моделлю при 503 / 429 / 404
-        continue;
-      }
-    }
-
-    if (!response || !response.text) {
-      const errMsg = lastError?.message || (typeof lastError === "string" ? lastError : "Не вдалося отримати відповідь від AI моделі.");
-      let cleanMsg = errMsg;
-      try {
-        const parsed = JSON.parse(errMsg);
-        if (parsed?.error?.message) cleanMsg = parsed.error.message;
-      } catch (e) {}
-      return res.status(500).json({ error: cleanMsg });
-    }
-
-    res.json({
-      text: response.text,
-      model: usedModel,
-      usage: response.usageMetadata
-        ? {
-            totalTokenCount: response.usageMetadata.totalTokenCount,
-          }
-        : null,
-    });
-  } catch (error: any) {
-    console.error("Gemini API Error:", error);
-    res.status(500).json({ error: error.message || "Помилка генерації відповіді AI" });
-  }
-});
 
 // Продакшен роздача клієнтської статики з оптимізованим кешуванням
 if (process.env.NODE_ENV !== "production") {

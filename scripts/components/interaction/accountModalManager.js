@@ -20,7 +20,7 @@ export class AccountModalManager {
 		this.closeBtn = document.getElementById("btn-close-account");
 
 		this.currentTab = "profile"; // profile | trees | sharing | drive | audit
-		this.auditFilter = "all"; // all | duplicates | parentAnomalies | lifespanAnomalies | ignored
+		this.auditFilter = "all"; // all | parentAnomalies | lifespanAnomalies | ignored
 		this.auditPageLimit = 30;
 
 		this._initDomEvents();
@@ -1093,8 +1093,6 @@ export class AccountModalManager {
 
 	_getAuditFilteredItems(audit) {
 		switch (this.auditFilter) {
-			case "duplicates":
-				return audit.duplicates;
 			case "parentAnomalies":
 				return audit.parentAnomalies;
 			case "lifespanAnomalies":
@@ -1153,8 +1151,8 @@ export class AccountModalManager {
 						<h4>${audit.totalActive === 0 ? "Родовід цілісний! Аномалій не виявлено" : `Виявлено зауважень щодо якості даних: ${audit.totalActive}`}</h4>
 						<p>${
 							audit.totalActive === 0
-								? "Всі дати, вік батьків та родинні зв'язки узгоджені. Дублікатів не знайдено."
-								: "Автоматична діагностика виявила потенційні дублікати, невідповідності віку батьків або хронологічні розбіжності."
+								? "Всі дати, вік батьків та родинні зв'язки узгоджені."
+								: "Автоматична діагностика виявила невідповідності віку батьків або хронологічні розбіжності."
 						}</p>
 					</div>
 					<div class="audit-banner-actions">
@@ -1168,9 +1166,6 @@ export class AccountModalManager {
 				<div class="audit-filters-bar">
 					<button type="button" class="audit-filter-pill ${this.auditFilter === "all" ? "active" : ""}" data-filter="all">
 						Всі активні <span class="pill-count">${audit.totalActive}</span>
-					</button>
-					<button type="button" class="audit-filter-pill ${this.auditFilter === "duplicates" ? "active" : ""}" data-filter="duplicates">
-						<i class="ri-user-shared-line"></i> Дублікати <span class="pill-count">${audit.duplicates.length}</span>
 					</button>
 					<button type="button" class="audit-filter-pill ${this.auditFilter === "parentAnomalies" ? "active" : ""}" data-filter="parentAnomalies">
 						<i class="ri-parent-line"></i> Вік батьків <span class="pill-count">${audit.parentAnomalies.length}</span>
@@ -1193,7 +1188,6 @@ export class AccountModalManager {
 
 	_renderAuditCard(item) {
 		const isIgnored = this.auditFilter === "ignored";
-		const isDup = item.type === "duplicate";
 
 		let badgeClass = "badge-info";
 		let badgeLabel = "Інформація";
@@ -1207,10 +1201,6 @@ export class AccountModalManager {
 			badgeClass = "badge-warning";
 			badgeLabel = "Попередження";
 			badgeIcon = "ri-alert-fill";
-		} else if (isDup) {
-			badgeClass = "badge-dup";
-			badgeLabel = `Потенційний дублікат (${item.score}% збіг)`;
-			badgeIcon = "ri-user-shared-fill";
 		}
 
 		return `
@@ -1223,54 +1213,11 @@ export class AccountModalManager {
 				</div>
 				<div class="audit-card-body">
 					<p class="audit-desc">${item.description}</p>
-					${
-						isDup && item.personA && item.personB
-							? `
-						<div class="audit-compare-grid">
-							<div class="audit-person-box">
-								<span class="box-role">Особа 1 (ID: ${item.personA.id})</span>
-								<strong>${item.personAName || item.personA.fullName || item.personA.name}</strong>
-								<span class="box-meta">${item.personA.birthDate || item.personA.dates?.birth || "Рік народження невідомий"}</span>
-							</div>
-							<div class="audit-compare-arrow"><i class="ri-arrow-left-right-line"></i></div>
-							<div class="audit-person-box">
-								<span class="box-role">Особа 2 (ID: ${item.personB.id})</span>
-								<strong>${item.personBName || item.personB.fullName || item.personB.name}</strong>
-								<span class="box-meta">${item.personB.birthDate || item.personB.dates?.birth || "Рік народження невідомий"}</span>
-							</div>
-						</div>
-						${
-							item.reasons && item.reasons.length
-								? `
-							<div class="audit-reasons-wrap">
-								<span class="reasons-label">Ознаки збігу:</span>
-								<ul class="audit-reasons-list">
-									${item.reasons.map((r) => `<li><i class="ri-check-line"></i> ${r}</li>`).join("")}
-								</ul>
-							</div>
-						`
-								: ""
-						}
-					`
-							: ""
-					}
 				</div>
 				<div class="audit-card-actions">
 					${
 						!isIgnored
-							? isDup && item.personA && item.personB
-								? `
-								<button type="button" class="btn btn-primary btn-sm js-audit-fix" data-id="${item.personA.id}">
-									<i class="ri-search-eye-line"></i> Переглянути Особу 1
-								</button>
-								<button type="button" class="btn btn-outline btn-sm js-audit-fix" data-id="${item.personB.id}">
-									<i class="ri-search-eye-line"></i> Переглянути Особу 2
-								</button>
-								<button type="button" class="btn btn-ghost btn-sm text-muted js-audit-dismiss" data-issue-id="${item.id}" title="Відхилити та не показувати це зауваження">
-									<i class="ri-close-line"></i> Відхилити
-								</button>
-							`
-								: `
+							? `
 								<button type="button" class="btn btn-primary btn-sm js-audit-fix" data-id="${item.personId || item.person?.id}">
 									<i class="ri-search-eye-line"></i> Виправити / Переглянути
 								</button>
@@ -1323,7 +1270,7 @@ export class AccountModalManager {
 					if (banner && bannerInfo && bannerDesc) {
 						banner.className = `audit-summary-banner ${audit.totalActive === 0 ? "healthy" : "attention"}`;
 						bannerInfo.textContent = audit.totalActive === 0 ? "Родовід цілісний! Аномалій не виявлено" : `Виявлено зауважень щодо якості даних: ${audit.totalActive}`;
-						bannerDesc.textContent = audit.totalActive === 0 ? "Всі дати, вік батьків та родинні зв'язки узгоджені. Дублікатів не знайдено." : "Автоматична діагностика виявила потенційні дублікати, невідповідності віку батьків або хронологічні розбіжності.";
+						bannerDesc.textContent = audit.totalActive === 0 ? "Всі дати, вік батьків та родинні зв'язки узгоджені." : "Автоматична діагностика виявила невідповідності віку батьків або хронологічні розбіжності.";
 					}
 
 					this._updatePillCounts(audit);
@@ -1378,9 +1325,6 @@ export class AccountModalManager {
 			switch (f) {
 				case "all":
 					countSpan.textContent = audit.totalActive;
-					break;
-				case "duplicates":
-					countSpan.textContent = audit.duplicates.length;
 					break;
 				case "parentAnomalies":
 					countSpan.textContent = audit.parentAnomalies.length;

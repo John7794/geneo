@@ -1,9 +1,7 @@
 // ./scripts/services/treeAuditService.js
 
-import { DuplicateDetectorService } from "./duplicateDetectorService.js";
-
 /**
- * Сервіс високопродуктивного аудиту родинного дерева: виявлення потенційних дублікатів,
+ * Сервіс високопродуктивного аудиту родинного дерева: виявлення
  * невідповідностей віку батьків, надто довгого життя та хронологічних помилок.
  * Оптимізовано для негайного відгуку UI (використовує O(N) індексацію та кешування).
  */
@@ -65,7 +63,6 @@ export class TreeAuditService {
 	static runFullAudit(engine) {
 		if (!engine || !engine.people) {
 			return {
-				duplicates: [],
 				parentAnomalies: [],
 				lifespanAnomalies: [],
 				ignored: [],
@@ -86,15 +83,9 @@ export class TreeAuditService {
 			_cachedEngineRef = engine;
 		}
 
-		const duplicates = [];
 		const parentAnomalies = [];
 		const lifespanAnomalies = [];
 		const ignored = [];
-
-		for (const item of rawIssues.duplicates) {
-			if (ignoredIds.has(item.id)) ignored.push(item);
-			else duplicates.push(item);
-		}
 
 		for (const item of rawIssues.parentAnomalies) {
 			if (ignoredIds.has(item.id)) ignored.push(item);
@@ -106,10 +97,9 @@ export class TreeAuditService {
 			else lifespanAnomalies.push(item);
 		}
 
-		const allActive = [...duplicates, ...parentAnomalies, ...lifespanAnomalies];
+		const allActive = [...parentAnomalies, ...lifespanAnomalies];
 
 		return {
-			duplicates,
 			parentAnomalies,
 			lifespanAnomalies,
 			ignored,
@@ -119,36 +109,10 @@ export class TreeAuditService {
 	}
 
 	static _computeAudit(engine) {
-		const duplicates = [];
 		const parentAnomalies = [];
 		const lifespanAnomalies = [];
 
-		// 1. Пошук потенційних дублікатів (швидкий індексований пошук за O(N))
-		const dupPairs = DuplicateDetectorService.findAllDuplicatePairs(engine);
-		for (const match of dupPairs) {
-			const issueId = `dup_${match.pairKey}`;
-			const nameA = match.personAName || match.personA.fullName || match.personA.name;
-			const nameB = match.personBName || match.personB.fullName || match.personB.name;
-			duplicates.push({
-				id: issueId,
-				type: "duplicate",
-				category: "duplicates",
-				severity: "duplicate",
-				title: "Потенційний дублікат особи",
-				personId: match.personA.id,
-				person: match.personA,
-				personA: match.personA,
-				personB: match.personB,
-				personAName: nameA,
-				personBName: nameB,
-				score: match.score,
-				confidence: match.confidence,
-				description: `Можливий дублікат: «${nameA}» та «${nameB}». Схожість ${match.score}%.`,
-				reasons: match.reasons,
-			});
-		}
-
-		// 2. Хронологічні аномалії та вік батьків
+		// Хронологічні аномалії та вік батьків
 		const peopleArr = Array.from(engine.people.values());
 		const currentYear = new Date().getFullYear();
 
@@ -291,7 +255,6 @@ export class TreeAuditService {
 		}
 
 		return {
-			duplicates,
 			parentAnomalies,
 			lifespanAnomalies,
 		};

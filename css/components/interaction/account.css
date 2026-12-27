@@ -1352,10 +1352,6 @@ select.form-input {
 	border-left-color: #f59e0b;
 }
 
-.audit-card.severity-duplicate {
-	border-left: 1px solid var(--color-border);
-}
-
 .audit-card-header {
 	display: flex;
 	align-items: center;
@@ -1386,12 +1382,6 @@ select.form-input {
 	border: 1px solid rgba(245, 158, 11, 0.25);
 }
 
-.audit-badge.badge-dup {
-	background: rgba(59, 130, 246, 0.12);
-	color: #2563eb;
-	border: 1px solid rgba(59, 130, 246, 0.25);
-}
-
 .audit-badge.badge-info {
 	background: rgba(148, 163, 184, 0.12);
 	color: #475569;
@@ -1410,82 +1400,6 @@ select.form-input {
 	font-size: 0.875rem;
 	color: var(--color-text-main);
 	line-height: 1.45;
-}
-
-/* Порівняння дублікатів */
-.audit-compare-grid {
-	display: grid;
-	grid-template-columns: 1fr auto 1fr;
-	gap: 12px;
-	align-items: center;
-	margin-top: 10px;
-	background: var(--color-bg-body);
-	border: 1px solid var(--color-border);
-	border-radius: 8px;
-	padding: 10px 12px;
-}
-
-.audit-person-box {
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-}
-
-.audit-person-box .box-role {
-	font-size: 11px;
-	font-weight: 600;
-	color: var(--color-text-muted);
-	text-transform: uppercase;
-}
-
-.audit-person-box strong {
-	font-size: 0.9rem;
-	color: var(--color-text-main);
-}
-
-.audit-person-box .box-meta {
-	font-size: 0.8rem;
-	color: var(--color-text-muted);
-}
-
-.audit-compare-arrow {
-	font-size: 20px;
-	color: var(--color-text-muted);
-	display: flex;
-	align-items: center;
-	justify-content: center;
-}
-
-.audit-reasons-wrap {
-	margin-top: 8px;
-	font-size: 0.8125rem;
-}
-
-.reasons-label {
-	font-weight: 600;
-	color: var(--color-text-muted);
-	margin-right: 6px;
-}
-
-.audit-reasons-list {
-	margin: 4px 0 0 0;
-	padding-left: 0;
-	list-style: none;
-	display: flex;
-	flex-wrap: wrap;
-	gap: 6px;
-}
-
-.audit-reasons-list li {
-	display: inline-flex;
-	align-items: center;
-	gap: 4px;
-	background: var(--color-bg-body);
-	border: 1px solid var(--color-border);
-	border-radius: 4px;
-	padding: 2px 8px;
-	font-size: 11px;
-	color: var(--color-text-main);
 }
 
 .audit-card-actions {
@@ -1807,21 +1721,6 @@ select.form-input {
 		border: 1px solid var(--color-border) !important;
 		border-radius: 10px !important;
 		padding: 12px 14px !important;
-	}
-
-	.audit-card.severity-duplicate {
-		border-left: 1px solid var(--color-border) !important;
-	}
-
-	.audit-compare-grid {
-		grid-template-columns: 1fr !important;
-		gap: 8px !important;
-		text-align: center !important;
-	}
-
-	.audit-compare-arrow {
-		transform: rotate(90deg) !important;
-		margin: 2px 0 !important;
 	}
 
 	.audit-card-actions {

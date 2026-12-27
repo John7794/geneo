@@ -28,7 +28,6 @@ import { ShareManager } from "./components/interaction/shareManager.js";
 import { StatusFilterManager } from "./components/interaction/statusFilterManager.js";
 import { UpdateManager } from "./components/interaction/updateManager.js";
 import { GlobalModalInterceptor } from "./core/globalModalInterceptor.js";
-import { AIManager } from "./components/interaction/aiManager.js";
 import { GedcomManager } from "./components/interaction/gedcomManager.js";
 import { WorkspaceManager } from "./services/workspaceManager.js";
 import { WorkspaceModalManager } from "./components/interaction/workspaceModalManager.js";
@@ -547,11 +546,6 @@ class App {
 		this.managers.zoom = new ZoomManager();
 		window.zoomManager = this.managers.zoom;
 		this.managers.share = new ShareManager(this);
-		this.managers.ai = new AIManager({
-			getEngine: () => this.engine,
-			getCurrentProfileId: () => this.currentProfileId,
-			onNavigatePerson: (id) => this.navigateToId(id),
-		});
 		this.managers.statusFilter = new StatusFilterManager({
 			onFilterChange: (mode) => {
 				if (this.managers.fanChart) {

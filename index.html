@@ -37,7 +37,6 @@
 <link rel="stylesheet" href="/css/base/reset.css" />
 <link rel="stylesheet" href="/css/base/variables.css" />
 <link rel="stylesheet" href="/css/components/interaction/analytics.css" />
-<link rel="stylesheet" href="/css/components/interaction/ai.css" />
 <link rel="stylesheet" href="/css/components/interaction/breadcrumbs.css" />
 <link rel="stylesheet" href="/css/components/interaction/events.css" />
 <link rel="stylesheet" href="/css/components/interaction/gallery.css" />
@@ -267,9 +266,6 @@
                 <button id="btn-workspaces" class="btn btn-icon js-open-workspaces" title="Дерева та простори" aria-label="Дерева та простори">
                     <i class="ri-folder-user-line"></i>
                 </button>
-                <button id="btn-ai" class="btn btn-icon js-open-ai" title="AI Асистент" aria-label="AI Асистент">
-                    <i class="ri-robot-2-line"></i>
-                </button>
                 <button id="btn-map" class="btn btn-icon js-open-map" title="Мапа родоводу" aria-label="Мапа родоводу">
                     <i class="ri-earth-line"></i>
                 </button>
@@ -282,7 +278,7 @@
                 <button id="btn-gdrive" class="btn btn-icon js-open-gdrive" title="Google Диск (BYOS)" aria-label="Google Диск">
                     <i class="ri-google-fill"></i>
                 </button>
-                <button id="btn-tree-audit" class="btn btn-icon js-open-audit" title="Перевірка дерева та дублікати" aria-label="Перевірка дерева">
+                <button id="btn-tree-audit" class="btn btn-icon js-open-audit" title="Перевірка дерева" aria-label="Перевірка дерева">
                     <i class="ri-shield-check-line"></i>
                     <span id="audit-badge-secondary" class="badge-dot badge-dot--tr hidden"></span>
                 </button>
@@ -823,102 +819,6 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.3.0/papaparse.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/localforage/1.10.0/localforage.min.js"></script>
 
-    <!-- AI Popup -->
-    <div id="ai-overlay" class="popup-overlay hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="ai-modal-title">
-        <div class="ai-modal-card">
-            <!-- Header with controls -->
-            <div class="ai-modal-header">
-                <div class="ai-header-title-wrap">
-                    <i class="ri-robot-2-line"></i>
-                    <h3 id="ai-modal-title">AI Асистент</h3>
-                </div>
-                <div class="ai-header-tools">
-                    <button id="btn-ai-toggle-settings" type="button" class="ai-tool-btn" title="Налаштування моделі та API ключа">
-                        <i class="ri-settings-3-line"></i> <span>Налаштування</span>
-                    </button>
-                    <button id="btn-ai-export-chat" type="button" class="ai-tool-btn" title="Експортувати діалог">
-                        <i class="ri-download-2-line"></i> <span>Експорт</span>
-                    </button>
-                    <button id="ai-chat-clear" type="button" class="ai-tool-btn" title="Очистити історію чату">
-                        <i class="ri-delete-bin-line"></i> <span>Очистити</span>
-                    </button>
-                    <button id="btn-close-ai" type="button" class="ai-modal-close js-close-popup" aria-label="Закрити" title="Закрити">
-                        <i class="ri-close-line"></i>
-                    </button>
-                </div>
-            </div>
-
-            <!-- Settings Drawer (Hidden by default) -->
-            <div id="ai-settings-drawer" class="ai-settings-drawer hidden">
-                <div class="ai-settings-field">
-                    <label for="ai-select-model">Модель штучного інтелекту:</label>
-                    <select id="ai-select-model">
-                        <option value="gemini-2.5-flash">Gemini 2.5 Flash (Рекомендована: розумна та швидка)</option>
-                        <option value="gemini-1.5-flash">Gemini 1.5 Flash (Надвисока швидкість та стабільність)</option>
-                        <option value="gemini-2.0-flash">Gemini 2.0 Flash (Універсальна модель)</option>
-                        <option value="gemini-1.5-pro">Gemini 1.5 Pro (Глибокий аналіз складних зв'язків)</option>
-                    </select>
-                </div>
-                <div class="ai-settings-field">
-                    <label for="ai-input-api-key">Власний Gemini API Key (опціонально):</label>
-                    <input type="password" id="ai-input-api-key" placeholder="AIzaSy... (якщо на хостингу вичерпано ліміт)" autocomplete="off" />
-                    <p class="field-hint">Безкоштовний ключ можна отримати в 1 клік на <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a>.</p>
-                </div>
-                <div class="ai-settings-actions">
-                    <button id="btn-ai-save-settings" type="button" class="btn btn-primary btn-sm">Зберегти налаштування</button>
-                    <button id="btn-ai-close-settings" type="button" class="btn btn-secondary btn-sm">Скасувати</button>
-                </div>
-            </div>
-
-            <!-- Context Strip (Linked person indicator) -->
-            <div id="ai-context-strip" class="ai-context-strip hidden">
-                <div class="ai-context-info">
-                    <i class="ri-user-search-line"></i>
-                    <span id="ai-context-name">Контекст: поточна персона</span>
-                </div>
-                <button id="btn-ai-clear-context" type="button" class="ai-btn-unlink" title="Відв'язати контекст цієї персони">
-                    <i class="ri-close-line"></i> Відв'язати
-                </button>
-            </div>
-
-            <!-- Messages List -->
-            <div id="ai-chat-messages" class="ai-messages-area">
-                <div class="ai-bubble model">
-                    Привіт! Я ваш персональний асистент з генеалогії Geneo. Чим можу допомогти у ваших родинних дослідженнях?
-                </div>
-
-                <!-- Quick Prompts / Suggestions -->
-                <div id="ai-quick-starters" class="ai-quick-starters-wrap">
-                    <p class="ai-starters-title">Швидкі запити про родовід:</p>
-                    <div class="ai-starters-chips">
-                        <button type="button" class="ai-starter-chip" data-prompt="Хто є найстаршим зафіксованим пращуром у нашому роді?"><i class="ri-ancient-gate-line"></i> Найстарші пращури</button>
-                        <button type="button" class="ai-starter-chip" data-prompt="Яка середня тривалість життя та хто є головними довгожителями роду?"><i class="ri-hourglass-line"></i> Тривалість життя</button>
-                        <button type="button" class="ai-starter-chip" data-prompt="З яких населених пунктів та парафій походять родичі в дереві?"><i class="ri-map-pin-user-line"></i> Географія роду</button>
-                        <button type="button" class="ai-starter-chip" data-prompt="Пошукай інформацію про Марціану Борковську"><i class="ri-search-eye-line"></i> Марціана Борковська</button>
-                        <button type="button" class="ai-starter-chip" data-prompt="Підкажи, де шукати метричні книги та сповідні розписи для мого регіону?"><i class="ri-book-read-line"></i> Де шукати документи</button>
-                    </div>
-                </div>
-            </div>
-
-            <!-- Footer & Input -->
-            <div class="ai-modal-footer">
-                <div class="ai-input-row">
-                    <textarea id="ai-chat-input" class="ai-textarea" rows="1" placeholder="Запитайте щось про родовід... (Enter для надсилання, Shift+Enter для нового рядка)"></textarea>
-                    <button id="ai-chat-send" type="button" class="ai-send-btn" title="Надіслати повідомлення">
-                        <i class="ri-send-plane-2-fill"></i>
-                    </button>
-                </div>
-                <div class="ai-footer-info-row">
-                    <span class="ai-model-pill"><i class="ri-cpu-line"></i> <span id="ai-footer-model-name">gemini-2.5-flash</span></span>
-                    <div>
-                        Використано токенів: <strong id="ai-token-usage">0</strong> / ~1,000,000
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-
-
     <!-- GEDCOM Modal -->
     <div id="gedcom-overlay" class="popup-overlay hidden" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="gedcom-modal-title">
         <div class="popup-container" style="width: 90%; max-width: 640px; max-height: 85vh; display: flex; flex-direction: column; background: var(--color-bg-card); border-radius: 16px; border: 1px solid var(--color-border); box-shadow: 0 20px 40px rgba(0,0,0,0.2);">
@@ -1151,16 +1051,7 @@
                             </span>
                             <span class="mobile-nav-text">
                                 <span class="mobile-nav-label">Перевірка дерева</span>
-                                <span class="mobile-nav-desc">Дублікати та аномалії</span>
-                            </span>
-                            <i class="ri-arrow-right-s-line mobile-nav-arrow"></i>
-                        </button>
-
-                        <button type="button" class="mobile-nav-item js-mobile-action" data-action="ai">
-                            <span class="mobile-nav-icon icon-purple"><i class="ri-robot-2-line"></i></span>
-                            <span class="mobile-nav-text">
-                                <span class="mobile-nav-label">AI Асистент</span>
-                                <span class="mobile-nav-desc">Аналіз родинних зв'язків</span>
+                                <span class="mobile-nav-desc">Хронологічні аномалії</span>
                             </span>
                             <i class="ri-arrow-right-s-line mobile-nav-arrow"></i>
                         </button>
