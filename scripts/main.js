@@ -90,20 +90,27 @@ class App {
 				canSync: false, 
 				email: currentUser?.email || "",
 				isAuthorOwner: (currentUser?.email || "").toLowerCase().trim() === "ivanselivanov771994@gmail.com",
-				isMainAdmin: this.authManager.isAdmin() 
+				isMainAdmin: this.authManager.isAdmin(),
+				hasAuthorTreeAccess: currentUser?.hasAuthorTreeAccess === true || (currentUser?.email || "").toLowerCase().trim() === "ivanselivanov771994@gmail.com",
 			};
 
 			if (this.authManager.isAuthenticated) {
 				try {
-					const token = localStorage.getItem('auth_token') || '';
-					const cfgHeaders = token ? { 'Authorization': 'Bearer ' + token } : {};
-					const configRes = await fetch('/api/config', { cache: 'no-store', headers: cfgHeaders });
-					if (configRes.status === 401 && !isGuestMode) {
-						redirectToLogin();
-						return;
+					let configData = window.__geneoInitialConfig || null;
+					window.__geneoInitialConfig = null;
+					if (!configData) {
+						const token = localStorage.getItem('auth_token') || '';
+						const cfgHeaders = token ? { 'Authorization': 'Bearer ' + token } : {};
+						const configRes = await fetch('/api/config', { cache: 'no-store', headers: cfgHeaders });
+						if (configRes.status === 401 && !isGuestMode) {
+							redirectToLogin();
+							return;
+						}
+						if (configRes.ok) {
+							configData = await configRes.json();
+						}
 					}
-					if (configRes.ok) {
-						const configData = await configRes.json();
+					if (configData) {
 						if (configData.rootPerson) {
 							this.rootPersonId = configData.rootPerson;
 							userConfig.rootPerson = configData.rootPerson;
@@ -169,38 +176,41 @@ class App {
 			this._initTreeManagers();
 			this.router.handlePopState();
 
-			// Періодична фонова перевірка актуальності прав доступу
-			const checkLiveAccess = async () => {
-				try {
-					const res = await fetch("/api/config", {
-						headers: { Authorization: "Bearer " + (localStorage.getItem("auth_token") || "") },
-					});
-					if (res.ok) {
-						const cfg = await res.json();
-						const curWs = this.workspaceManager?.getActiveWorkspace();
-						if (curWs?.id === "bundled_author" && cfg.hasAuthorTreeAccess === false) {
-							if (typeof localforage !== "undefined") {
-								const keys = await localforage.keys();
-								for (const k of keys) {
-									if (k.includes("/data/db/") || k.startsWith("kinship_index_") || k === "store_version") {
-										await localforage.removeItem(k);
+			// Періодична фонова перевірка актуальності прав доступу (лише для запрошених гостей дерева автора)
+			if (!userConfig.isAuthorOwner) {
+				const checkLiveAccess = async () => {
+					const curWs = this.workspaceManager?.getActiveWorkspace();
+					if (curWs?.id !== "bundled_author") return;
+					try {
+						const res = await fetch("/api/config", {
+							headers: { Authorization: "Bearer " + (localStorage.getItem("auth_token") || "") },
+						});
+						if (res.ok) {
+							const cfg = await res.json();
+							if (cfg.hasAuthorTreeAccess === false) {
+								if (typeof localforage !== "undefined") {
+									const keys = await localforage.keys();
+									for (const k of keys) {
+										if (k.includes("/data/db/") || k.startsWith("kinship_index_") || k === "store_version") {
+											await localforage.removeItem(k);
+										}
 									}
 								}
+								// Повне видалення дерева зі списку доступних дерев гостя
+								if (this.workspaceManager) {
+									this.workspaceManager.workspaces = this.workspaceManager.workspaces.filter(w => w.id !== "bundled_author");
+									this.workspaceManager._persistMeta();
+									localStorage.removeItem("geneo_active_ws_id");
+								}
+								window.location.reload();
 							}
-							// Повне видалення дерева зі списку доступних дерев гостя
-							if (this.workspaceManager) {
-								this.workspaceManager.workspaces = this.workspaceManager.workspaces.filter(w => w.id !== "bundled_author");
-								this.workspaceManager._persistMeta();
-								localStorage.removeItem("geneo_active_ws_id");
-							}
-							window.location.reload();
 						}
-					}
-				} catch (e) {}
-			};
+					} catch (e) {}
+				};
 
-			window.addEventListener("focus", checkLiveAccess);
-			setInterval(checkLiveAccess, 45000);
+				window.addEventListener("focus", checkLiveAccess);
+				setInterval(checkLiveAccess, 45000);
+			}
 		} catch (error) {
 			console.error("❌ Фатальний збій:", error);
 			const container =
@@ -322,6 +332,62 @@ class App {
 		const emptyCanvas = document.getElementById("empty-state-canvas");
 		if (emptyCanvas) {
 			emptyCanvas.classList.remove("hidden");
+
+			// Показуємо підказку про поточний акаунт для авторизованих користувачів без доступного дерева
+			const accountNotice = document.getElementById("empty-account-notice");
+			const accountEmailEl = document.getElementById("empty-account-email");
+			const signedInEmail = this.authManager?.getUser()?.email || window.userConfig?.email || "";
+			if (accountNotice && accountEmailEl) {
+				if (this.authManager?.isAuthenticated && signedInEmail) {
+					accountEmailEl.textContent = signedInEmail;
+					accountNotice.classList.remove("hidden");
+				} else {
+					accountNotice.classList.add("hidden");
+				}
+			}
+
+			const btnRecheck = document.getElementById("btn-empty-recheck-access");
+			if (btnRecheck) {
+				btnRecheck.onclick = async () => {
+					const origHtml = btnRecheck.innerHTML;
+					btnRecheck.disabled = true;
+					btnRecheck.innerHTML = '<i class="ri-loader-4-line ri-spin"></i> Перевірка...';
+					try {
+						const token = localStorage.getItem("auth_token") || "";
+						const headers = token ? { Authorization: "Bearer " + token } : {};
+						const res = await fetch("/api/config", { cache: "no-store", headers });
+						if (res.ok) {
+							const cfg = await res.json();
+							if (cfg.hasAuthorTreeAccess || cfg.isAuthorOwner) {
+								try {
+									const hiddenRaw = localStorage.getItem("geneo_hidden_workspaces");
+									if (hiddenRaw) {
+										const filtered = JSON.parse(hiddenRaw).filter((w) => w !== "bundled_author");
+										localStorage.setItem("geneo_hidden_workspaces", JSON.stringify(filtered));
+									}
+								} catch (e) {}
+								window.location.reload();
+								return;
+							}
+						}
+						btnRecheck.innerHTML = '<i class="ri-information-line"></i> Доступ ще не знайдено';
+						setTimeout(() => {
+							btnRecheck.innerHTML = origHtml;
+							btnRecheck.disabled = false;
+						}, 2200);
+					} catch (e) {
+						btnRecheck.innerHTML = origHtml;
+						btnRecheck.disabled = false;
+					}
+				};
+			}
+
+			const btnSwitchAccount = document.getElementById("btn-empty-switch-account");
+			if (btnSwitchAccount) {
+				btnSwitchAccount.onclick = () => {
+					this.authManager?.logout();
+				};
+			}
 
 			// Обробники для 3 карток онбордингу
 			const btnGedcom = document.getElementById("btn-empty-gedcom");

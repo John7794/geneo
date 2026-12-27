@@ -135,6 +135,13 @@
                             if (prevEmail && nextEmail && prevEmail !== nextEmail) {
                                 localStorage.removeItem("geneo_hidden_workspaces");
                                 localStorage.removeItem("geneo_active_ws_id");
+                            } else {
+                                // Знімаємо локальне приховування дерева автора при повторному вході за запрошенням
+                                const hiddenRaw = localStorage.getItem("geneo_hidden_workspaces");
+                                if (hiddenRaw) {
+                                    const filtered = JSON.parse(hiddenRaw).filter((w) => w !== "bundled_author");
+                                    localStorage.setItem("geneo_hidden_workspaces", JSON.stringify(filtered));
+                                }
                             }
                             if (invData.token) localStorage.setItem("auth_token", invData.token);
                             if (invData.user) localStorage.setItem("geneo_user", JSON.stringify(invData.user));
@@ -169,6 +176,9 @@
                 });
                 if (res.status === 401) {
                     return goToLogin();
+                }
+                if (res.ok) {
+                    window.__geneoInitialConfig = await res.json().catch(() => null);
                 }
             } catch (e) {
                 console.warn("Auth pre-check network warning:", e);
@@ -342,6 +352,28 @@
                 <p class="empty-canvas-subtitle">
                     У вашому обліковому записі поки немає жодного родинного дерева. Оберіть один із трьох зручних способів, щоб розпочати:
                 </p>
+
+                <div id="empty-account-notice" class="empty-account-notice hidden" role="status">
+                    <div class="empty-account-notice__icon" aria-hidden="true">
+                        <i class="ri-user-shared-line"></i>
+                    </div>
+                    <div class="empty-account-notice__body">
+                        <div class="empty-account-notice__title">
+                            Ви увійшли як <strong id="empty-account-email"></strong>
+                        </div>
+                        <p class="empty-account-notice__desc">
+                            Якщо вас запросили переглянути родинне дерево, але ви його не бачите — переконайтеся, що ви увійшли під тією самою поштою, на яку власник надав доступ, або відкрийте персональне посилання-запрошення.
+                        </p>
+                        <div class="empty-account-notice__actions">
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-empty-recheck-access">
+                                <i class="ri-refresh-line"></i> Перевірити доступ
+                            </button>
+                            <button type="button" class="btn btn-secondary btn-sm" id="btn-empty-switch-account">
+                                <i class="ri-logout-box-r-line"></i> Увійти під іншим акаунтом
+                            </button>
+                        </div>
+                    </div>
+                </div>
 
                 <div class="empty-canvas-grid">
                     <!-- Варіант 1: GEDCOM -->

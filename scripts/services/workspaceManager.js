@@ -68,12 +68,21 @@ export class WorkspaceManager {
 			if (hiddenRaw) hiddenWorkspaces = JSON.parse(hiddenRaw);
 		} catch (e) {}
 
+		// Якщо сервер підтвердив активний доступ до дерева автора (у т.ч. після повторного запрошення),
+		// очищуємо застаріле локальне приховування bundled_author, щоб користувач не застряг на порожньому екрані
+		if (hasAuthorTreeAccess && hiddenWorkspaces.includes(DEFAULT_AUTHOR_WORKSPACE_ID)) {
+			hiddenWorkspaces = hiddenWorkspaces.filter((id) => id !== DEFAULT_AUTHOR_WORKSPACE_ID);
+			try {
+				localStorage.setItem("geneo_hidden_workspaces", JSON.stringify(hiddenWorkspaces));
+			} catch (e) {}
+		}
+
 		const customList = Array.isArray(savedMeta)
 			? savedMeta.filter((w) => w && w.id && w.id !== DEFAULT_AUTHOR_WORKSPACE_ID && !hiddenWorkspaces.includes(w.id))
 			: [];
 
-		// Дерево автора додається ТІЛЬКИ якщо користувач має до нього доступ і не приховав його
-		if (hasAuthorTreeAccess && !hiddenWorkspaces.includes(DEFAULT_AUTHOR_WORKSPACE_ID)) {
+		// Дерево автора додається ТІЛЬКИ якщо користувач має до нього доступ
+		if (hasAuthorTreeAccess) {
 			const authorWs = {
 				...DEFAULT_AUTHOR_WORKSPACE,
 				isOwner: this.isAuthorOwner, // Тільки первинний автор (ivanselivanov771994@gmail.com) є власником дерева автора

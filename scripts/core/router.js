@@ -1072,6 +1072,26 @@ export class AppRouter {
 		this.navigateToId(this.app.currentProfileId || this.app.rootPersonId, false, "map");
 	}
 
+	_checkAccessRulesFast(id, rootId, engine) {
+		if (String(id) === String(rootId)) return null;
+		const strId = String(id || "").toLowerCase().trim();
+		if (strId.includes(".") || strId.startsWith("f")) return "indirect";
+
+		if (engine) ensureIndexes(engine);
+		const rawBasic = engine?._indexes?.basic?.get(String(id));
+		const basicRow = Array.isArray(rawBasic) ? rawBasic[0] : rawBasic;
+		const rawFam = !basicRow ? engine?._indexes?.family?.get(String(id)) : null;
+		const famRow = Array.isArray(rawFam) ? rawFam[0] : rawFam;
+
+		if (!basicRow && !famRow) {
+			return !strId.startsWith("v_") ? "not_found" : null;
+		}
+		const rawStatus = basicRow
+			? (basicRow.status ?? "")
+			: (famRow?.fam_status ?? famRow?.status ?? "");
+		return this._checkAccessRules(id, rootId, { status: rawStatus, _isMissing: false });
+	}
+
 	handlePopState() {
 		const currentUrl = new URL(window.location);
 		const mode = currentUrl.searchParams.get("mode");
@@ -1093,9 +1113,12 @@ export class AppRouter {
 		}
 
 		this.app.currentProfileId = id;
-		const personData = buildPersonObject(id, engine);
+		const needsFullProfile = viewParam === "profile" && mode !== "relationship";
+		const personData = needsFullProfile ? buildPersonObject(id, engine) : null;
 
-		const accessDeniedReason = this._checkAccessRules(id, rootId, personData);
+		const accessDeniedReason = needsFullProfile
+			? this._checkAccessRules(id, rootId, personData)
+			: this._checkAccessRulesFast(id, rootId, engine);
 		if (accessDeniedReason) {
 			this._renderError();
 			return;

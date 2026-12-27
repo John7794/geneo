@@ -24,16 +24,14 @@ const NATURAL_INDEX_COLLATOR = new Intl.Collator(undefined, {
  * @param {Node[]} orderedNodes
  */
 function reorderNodes(container, orderedNodes) {
-	const canMoveBefore = Object.hasOwn(Element.prototype, "moveBefore");
+	if (!container || !orderedNodes || orderedNodes.length === 0) return;
 
+	// Для великих таблиць пакетна вставка через DocumentFragment дає 1 DOM-мутацію замість тисяч
+	const frag = document.createDocumentFragment();
 	for (let i = 0; i < orderedNodes.length; i++) {
-		const node = orderedNodes[i];
-		if (canMoveBefore && node.isConnected && container.isConnected) {
-			container.moveBefore(node, null);
-		} else {
-			container.append(node);
-		}
+		frag.appendChild(orderedNodes[i]);
 	}
+	container.appendChild(frag);
 }
 
 /**
@@ -258,6 +256,8 @@ export class TableViewManager {
 		this._activeRowEl = null;
 		this._suppressNextScrollForId = null;
 		this._pulseTimer = null;
+		this._pulseRafId = null;
+		this._cachedTheadHeight = 0;
 		this._cancelScrollAdjust = null;
 
 		this._handleSortClick = this._handleSortClick.bind(this);
@@ -413,6 +413,7 @@ export class TableViewManager {
 		if (!this.tableEl || !this.theadEl) return;
 		const rect = this.theadEl.getBoundingClientRect ? this.theadEl.getBoundingClientRect() : null;
 		const h = rect ? Math.round(rect.height) : 0;
+		this._cachedTheadHeight = h;
 		if (h > 0) {
 			this.tableEl.style.setProperty("--geneo-table-thead-h", `${h}px`);
 		}
@@ -1154,9 +1155,6 @@ export class TableViewManager {
 			const groupObj = this._createGenGroup(genKey, groupRows);
 			validKeyStrs.add(groupObj.keyStr);
 			this._genGroups.push(groupObj);
-			if (this.tableEl) {
-				this.tableEl.appendChild(groupObj.tbody);
-			}
 		}
 
 		// Очищуємо збережені ключі згорнутих поколінь, яких більше немає в наборі
@@ -1303,12 +1301,11 @@ export class TableViewManager {
 	}
 
 	_getStickyTopOffset(row) {
-		let offset = 0;
-		if (this.theadEl && typeof window !== "undefined") {
-			const theadStyle = window.getComputedStyle(this.theadEl);
-			if (theadStyle.display !== "none") {
-				offset += this.theadEl.getBoundingClientRect().height || 0;
-			}
+		let offset = this._cachedTheadHeight || 0;
+		if (!offset && this.theadEl) {
+			const rect = this.theadEl.getBoundingClientRect ? this.theadEl.getBoundingClientRect() : null;
+			offset = rect ? Math.round(rect.height) : 0;
+			this._cachedTheadHeight = offset;
 		}
 		if (this.sortMode === "generations" && row) {
 			const groupTbody = row.closest("tbody.geneo-table-group");
@@ -1330,7 +1327,7 @@ export class TableViewManager {
 			typeof window !== "undefined" &&
 			typeof window.matchMedia === "function" &&
 			window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-		const effectiveBehavior = prefersReducedMotion ? "auto" : behavior;
+		let effectiveBehavior = prefersReducedMotion ? "auto" : behavior;
 
 		const computeTargetScrollTop = () => {
 			const wrapperRect = wrapper.getBoundingClientRect();
@@ -1352,6 +1349,14 @@ export class TableViewManager {
 			const maxBottom = wrapperRect.bottom - 12;
 			return rowRect.top >= minTop && rowRect.bottom <= maxBottom;
 		};
+
+		const initialTarget = computeTargetScrollTop();
+		const scrollDistance = Math.abs(initialTarget - wrapper.scrollTop);
+		// Для далеких стрибків (> 1.8 висоти таблиці) виконуємо миттєвий перехід,
+		// щоб браузер не рендерив і не декодував сотні проміжних рядків із content-visibility: auto
+		if (effectiveBehavior === "smooth" && scrollDistance > wrapper.clientHeight * 1.8) {
+			effectiveBehavior = "auto";
+		}
 
 		let cancelled = false;
 		let timeoutId = null;
@@ -1435,7 +1440,6 @@ export class TableViewManager {
 			wrapper.addEventListener("scrollend", onScrollEnd);
 		}
 
-		const initialTarget = computeTargetScrollTop();
 		wrapper.scrollTo({ top: initialTarget, behavior: effectiveBehavior });
 		scheduleVerification();
 	}
@@ -1455,6 +1459,10 @@ export class TableViewManager {
 			announce = false,
 		} = options;
 
+		if (this._pulseRafId !== null) {
+			cancelAnimationFrame(this._pulseRafId);
+			this._pulseRafId = null;
+		}
 		if (this._pulseTimer) {
 			clearTimeout(this._pulseTimer);
 			this._pulseTimer = null;
@@ -1495,12 +1503,15 @@ export class TableViewManager {
 
 		if (pulse) {
 			row.classList.remove("is-target-pulse");
-			void row.offsetWidth;
-			row.classList.add("is-target-pulse");
-			this._pulseTimer = setTimeout(() => {
-				row.classList.remove("is-target-pulse");
-				this._pulseTimer = null;
-			}, 1400);
+			this._pulseRafId = requestAnimationFrame(() => {
+				this._pulseRafId = null;
+				if (!row.isConnected || this._activeRowEl !== row) return;
+				row.classList.add("is-target-pulse");
+				this._pulseTimer = setTimeout(() => {
+					row.classList.remove("is-target-pulse");
+					this._pulseTimer = null;
+				}, 1400);
+			});
 		}
 
 		if (scroll) {
@@ -1562,6 +1573,10 @@ export class TableViewManager {
 
 	destroy() {
 		this._cancelPendingScrollCorrection();
+		if (this._pulseRafId !== null) {
+			cancelAnimationFrame(this._pulseRafId);
+			this._pulseRafId = null;
+		}
 		if (this._pulseTimer) {
 			clearTimeout(this._pulseTimer);
 			this._pulseTimer = null;

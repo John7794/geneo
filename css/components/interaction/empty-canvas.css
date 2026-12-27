@@ -185,6 +185,73 @@
 	background: var(--color-bg-card);
 }
 
+.empty-account-notice {
+	max-width: 720px;
+	margin: -12px auto 26px;
+	padding: 16px 18px;
+	border-radius: 14px;
+	background: var(--color-bg-card);
+	border: 1px solid var(--color-border);
+	border-left: 4px solid var(--color-primary);
+	box-shadow: 0 4px 14px -4px rgba(0, 0, 0, 0.06);
+	display: flex;
+	align-items: flex-start;
+	gap: 14px;
+	text-align: left;
+}
+
+.empty-account-notice.hidden {
+	display: none !important;
+}
+
+.empty-account-notice__icon {
+	width: 36px;
+	height: 36px;
+	border-radius: 10px;
+	background: var(--color-primary-light);
+	color: var(--color-primary);
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	font-size: 19px;
+	flex-shrink: 0;
+}
+
+.empty-account-notice__body {
+	flex: 1;
+	min-width: 0;
+}
+
+.empty-account-notice__title {
+	font-size: 0.94rem;
+	color: var(--color-text-main);
+	margin-bottom: 4px;
+	word-break: break-word;
+}
+
+.empty-account-notice__desc {
+	margin: 0 0 12px;
+	font-size: 0.85rem;
+	line-height: 1.5;
+	color: var(--color-text-muted);
+}
+
+.empty-account-notice__actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+}
+
+.empty-account-notice__actions .btn {
+	min-height: 36px;
+	padding: 6px 12px;
+	font-size: 0.84rem;
+	border-radius: 8px;
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+}
+
 /* ==========================================================================
    АДАПТИВНІСТЬ ДЛЯ МОБІЛЬНИХ ПРИСТРОЇВ
    ========================================================================== */
@@ -201,6 +268,21 @@
 	.empty-canvas-subtitle {
 		font-size: 0.95rem;
 		margin-bottom: 24px;
+	}
+
+	.empty-account-notice {
+		flex-direction: column;
+		padding: 14px;
+		margin-bottom: 20px;
+	}
+
+	.empty-account-notice__actions {
+		width: 100%;
+	}
+
+	.empty-account-notice__actions .btn {
+		flex: 1 1 auto;
+		justify-content: center;
 	}
 
 	.empty-canvas-grid {

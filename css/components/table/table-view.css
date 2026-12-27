@@ -99,6 +99,7 @@
 .table-person-row {
 	content-visibility: auto;
 	contain-intrinsic-block-size: 46px;
+	contain-intrinsic-block-size: auto 46px;
 	scroll-margin-top: calc(var(--geneo-table-thead-h, 41px) + 52px);
 }
 

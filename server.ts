@@ -472,12 +472,43 @@ const IS_STRICT_AUTH = () => process.env.NODE_ENV === "production" || process.en
 
 function normalizeIdentifier(raw: unknown): string {
   if (typeof raw !== "string") return "";
-  const trimmed = raw.toLowerCase().trim().replace(/[\r\n]/g, "");
+  const trimmed = raw
+    .replace(/[\u200B-\u200D\uFEFF\u00A0\r\n]/g, "")
+    .toLowerCase()
+    .trim();
   if (!trimmed) return "";
   if (trimmed.includes("@")) {
     return trimmed.replace(/\s+/g, "");
   }
   return trimmed.replace(/[\s\-\(\)]/g, "");
+}
+
+function canonicalIdentifierKey(raw: unknown): string {
+  const norm = normalizeIdentifier(raw);
+  if (!norm) return "";
+  if (norm.includes("@")) {
+    const atIdx = norm.lastIndexOf("@");
+    const local = norm.slice(0, atIdx);
+    const domain = norm.slice(atIdx + 1);
+    if (domain === "gmail.com" || domain === "googlemail.com") {
+      return `${local.replace(/\./g, "")}@gmail.com`;
+    }
+    return norm;
+  }
+  const digits = norm.replace(/\D/g, "");
+  if (digits.length === 10 && digits.startsWith("0")) {
+    return `38${digits}`;
+  }
+  if (digits.length >= 7) {
+    return digits;
+  }
+  return norm;
+}
+
+function identifiersMatch(a: unknown, b: unknown): boolean {
+  const ka = canonicalIdentifierKey(a);
+  const kb = canonicalIdentifierKey(b);
+  return !!ka && ka === kb;
 }
 
 function isAuthorOwnerEmail(email: string): boolean {
@@ -630,11 +661,11 @@ async function findActiveShare(identifier: string): Promise<StoredShare | null> 
   // 1. Локальний кеш shares_store.json
   const localShares = readLocalShares();
   const localMatch = Object.values(localShares).find(
-    (s) => s && normalizeIdentifier(s.email) === cleanId && s.status !== "left"
+    (s) => s && identifiersMatch(s.email, cleanId) && s.status !== "left"
   );
   if (localMatch) return localMatch;
 
-  // 2. Firestore shares (точний пошук за email / value + case-insensitive fallback)
+  // 2. Firestore shares (точний пошук за email / value + канонічний fallback для Gmail/телефонів)
   if (process.env.FIREBASE_SERVICE_ACCOUNT) {
     try {
       let snap = await fdb.collection("shares").where("email", "==", cleanId).get();
@@ -648,8 +679,7 @@ async function findActiveShare(identifier: string): Promise<StoredShare | null> 
         activeDoc = allSnap.docs.find((d) => {
           const data = d.data();
           if (data?.status === "left") return false;
-          const docIdent = normalizeIdentifier(data?.email || data?.value || "");
-          return docIdent === cleanId;
+          return identifiersMatch(data?.email || data?.value || "", cleanId);
         });
       }
       if (activeDoc) {
@@ -1577,6 +1607,12 @@ app.get("/login", (req, res) => {
               if (prevEmail && nextEmail && prevEmail !== nextEmail) {
                 localStorage.removeItem('geneo_hidden_workspaces');
                 localStorage.removeItem('geneo_active_ws_id');
+              } else if (data.user?.hasAuthorTreeAccess) {
+                const hiddenRaw = localStorage.getItem('geneo_hidden_workspaces');
+                if (hiddenRaw) {
+                  const filtered = JSON.parse(hiddenRaw).filter((w) => w !== 'bundled_author');
+                  localStorage.setItem('geneo_hidden_workspaces', JSON.stringify(filtered));
+                }
               }
               if (data.token) localStorage.setItem('auth_token', data.token);
               if (data.user) localStorage.setItem('geneo_user', JSON.stringify(data.user));
@@ -2347,7 +2383,7 @@ app.post("/api/invite", async (req, res) => {
   let reactivated = false;
 
   for (const [key, share] of Object.entries(localShares)) {
-    if (share && normalizeIdentifier(share.email) === val) {
+    if (share && identifiersMatch(share.email, val)) {
       targetShareId = key;
       reactivated = share.status === "left";
       break;
@@ -2360,9 +2396,17 @@ app.post("/api/invite", async (req, res) => {
       if (snap.empty) {
         snap = await fdb.collection("shares").where("value", "==", val).get();
       }
-      if (!snap.empty) {
-        targetShareId = snap.docs[0].id;
-        reactivated = snap.docs[0].data()?.status === "left";
+      let matchedDoc = !snap.empty ? snap.docs[0] : null;
+      if (!matchedDoc) {
+        const allSnap = await fdb.collection("shares").get();
+        matchedDoc = allSnap.docs.find((d) => {
+          const data = d.data();
+          return identifiersMatch(data?.email || data?.value || "", val);
+        }) || null;
+      }
+      if (matchedDoc) {
+        targetShareId = matchedDoc.id;
+        reactivated = matchedDoc.data()?.status === "left";
       }
     } catch (e: any) {
       console.warn("Firestore existing share lookup warning:", e.message);
@@ -2472,7 +2516,7 @@ app.post("/api/shares/leave", async (req, res) => {
   let found = false;
 
   for (const key of Object.keys(localShares)) {
-    if (localShares[key].email && normalizeIdentifier(localShares[key].email) === cleanUser) {
+    if (localShares[key].email && identifiersMatch(localShares[key].email, cleanUser)) {
       localShares[key].status = "left";
       localShares[key].leftAt = new Date().toISOString();
       found = true;
@@ -2489,7 +2533,15 @@ app.post("/api/shares/leave", async (req, res) => {
       if (snap.empty) {
         snap = await fdb.collection("shares").where("value", "==", cleanUser).get();
       }
-      for (const doc of snap.docs) {
+      let docsToUpdate = snap.docs;
+      if (docsToUpdate.length === 0) {
+        const allSnap = await fdb.collection("shares").get();
+        docsToUpdate = allSnap.docs.filter((doc) => {
+          const data = doc.data();
+          return identifiersMatch(data?.email || data?.value || "", cleanUser);
+        });
+      }
+      for (const doc of docsToUpdate) {
         await doc.ref.update({ status: "left", leftAt: new Date().toISOString() });
       }
     } catch (e: any) {
