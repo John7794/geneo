@@ -2,12 +2,29 @@
 
 import { COLUMNS } from "../../../core/dbSchema.js";
 import { i18n } from "../../../core/i18n.js";
-import { splitString, escapeHtml } from "../../../utils/helpers.js";
+import { escapeHtml } from "../../../utils/helpers.js";
 import { UI_CLASSES } from "../../../core/uiClasses.js";
 
 // UI Форматери
 import { formatCoatHtml } from "../formatters/coat.js";
 import { resolveCoatUrl } from "../../../utils/coatUtils.js";
+
+/**
+ * Розбиває позиційне шлюбне поле за `;` (1-й шлюб; 2-й шлюб; ...),
+ * зберігаючи порожні позиції на початку/всередині (`;; Абрамович, Братко`),
+ * але не розриваючи коми всередині одного шлюбу та відкидаючи зайві порожні хвости (`Могила;;`).
+ */
+function splitMarriageField(val) {
+	if (!val) return [];
+	const str = String(val).trim();
+	if (!str) return [];
+
+	const parts = str.split(";").map((s) => s.trim());
+	while (parts.length > 0 && !parts[parts.length - 1]) {
+		parts.pop();
+	}
+	return parts;
+}
 
 /**
  * Блокує додавання класу data-row__value для збереження елементів в один рядок.
@@ -79,7 +96,7 @@ function renderMarriageSurnames(data, mCount, ctx) {
 		const sOriginRaw = data.origins[i];
 		const sCoatName = data.coats[i];
 
-		if (!sNameRaw && !sNickRaw && !sCoatName) continue;
+		if (!sNameRaw && !sNickRaw && !sOriginRaw && !sCoatName) continue;
 
 		const sName = sNameRaw ? renderTag(sNameRaw) : "";
 		const sNick = sNickRaw ? renderTag(sNickRaw, true) : "";
@@ -137,10 +154,10 @@ export function renderNamesBlock(person) {
 	const patronymicRaw = n[R.deJurePatronymic];
 
 	const marriageData = {
-		surnames: splitString(n[R.mSurname]),
-		nicknames: splitString(n[R.mNobleNicknames]),
-		origins: splitString(n[R.mOriginPlace]),
-		coats: splitString(n[R.mCoat]),
+		surnames: splitMarriageField(n[R.mSurname]),
+		nicknames: splitMarriageField(n[R.mNobleNicknames]),
+		origins: splitMarriageField(n[R.mOriginPlace]),
+		coats: splitMarriageField(n[R.mCoat]),
 	};
 
 	const mCount = Math.max(
