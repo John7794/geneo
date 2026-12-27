@@ -651,7 +651,7 @@ export class AnalyticsManager {
                         if (person) g = person.gender;
                     }
                     const cleanS = normalizeSurname(String(s));
-                    const parts = String(nns).split(",").map(p => p.trim()).filter(p => p);
+                    const parts = String(nns).split(/[;,]+/).map(p => p.trim()).filter(p => p);
                     if (!nicknamesMap[cleanS]) nicknamesMap[cleanS] = {};
                     if (!nicknamesOrder[cleanS]) nicknamesOrder[cleanS] = [];
                     parts.forEach(p => {
