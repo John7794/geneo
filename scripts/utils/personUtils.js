@@ -323,11 +323,13 @@ export function resolveRealId(queryId, ctx) {
 	const slugCol = COLUMNS.basic?.slug || "slug";
 	const baseLower = baseId.toLowerCase();
 
-	const indexedSlugRow =
-		ctx?._indexes?.slugs?.get(baseId) ||
-		ctx?._indexes?.slugs?.get(baseLower);
-	if (indexedSlugRow) {
-		return String(indexedSlugRow[idCol] || indexedSlugRow.id || baseId).trim();
+	const slugsIndex = ctx?._indexes?.slugs;
+	if (slugsIndex) {
+		const indexedSlugRow = slugsIndex.get(baseId) || slugsIndex.get(baseLower);
+		if (indexedSlugRow) {
+			return String(indexedSlugRow[idCol] || indexedSlugRow.id || baseId).trim();
+		}
+		return baseId;
 	}
 
 	for (let i = 0; i < DB.basic.length; i++) {
@@ -359,9 +361,10 @@ export function getUrlIdentifier(personId, ctx) {
 	const slugCol = COLUMNS.basic?.slug || "slug";
 	const realId = resolveRealId(exactId, ctx) || baseId;
 
-	let personRow = ctx?._indexes?.basic?.get(realId);
+	const basicIndex = ctx?._indexes?.basic;
+	let personRow = basicIndex ? basicIndex.get(realId) : null;
 
-	if (!personRow) {
+	if (!personRow && !basicIndex) {
 		for (let i = 0; i < DB.basic.length; i++) {
 			const rowId = String(DB.basic[i][idCol] || DB.basic[i].id || "").trim();
 			if (rowId === realId) {
