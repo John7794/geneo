@@ -69,6 +69,47 @@
 	max-block-size: calc(100dvh - 156px);
 }
 
+.table-view .geneo-table {
+	table-layout: fixed;
+}
+
+.table-view .geneo-table .geneo-table-group-row th {
+	position: static;
+}
+
+.table-view .geneo-table-pinned-group {
+	position: sticky;
+	inset-block-start: var(--geneo-table-thead-h, 41px);
+	z-index: 3;
+	height: 0;
+	overflow: visible;
+	pointer-events: none;
+}
+
+.table-view .geneo-table-pinned-group-inner {
+	background: var(--table-group-bg);
+	border-bottom: 1px solid var(--table-border);
+	color: var(--color-text-main);
+	pointer-events: auto;
+	transition: background-color var(--transition-fast);
+}
+
+.table-view .geneo-table-pinned-group-inner:hover {
+	background: var(--table-group-bg-hover);
+}
+
+.table-view .geneo-table tr.table-virtual-spacer,
+.table-view .geneo-table tr.table-virtual-spacer:hover {
+	pointer-events: none;
+	background: transparent;
+}
+
+.table-view .geneo-table tr.table-virtual-spacer td {
+	padding: 0 !important;
+	border: none !important;
+	background: transparent !important;
+}
+
 /* ==========================================================================
    2. КОЛОНКИ ТА ТИПОГРАФІКА ТАБЛИЦІ РОДУ
    ========================================================================== */
@@ -97,9 +138,6 @@
 }
 
 .table-person-row {
-	content-visibility: auto;
-	contain-intrinsic-block-size: 46px;
-	contain-intrinsic-block-size: auto 46px;
 	scroll-margin-top: calc(var(--geneo-table-thead-h, 41px) + 52px);
 }
 
@@ -165,12 +203,15 @@
 	font-variant-numeric: tabular-nums;
 	color: var(--color-text-meta);
 	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
 }
 
 /* Однакова насиченість для прізвища, імені та по батькові */
 .table-cell-name {
 	font-weight: 500;
 	color: var(--color-text-main);
+	overflow-wrap: break-word;
 }
 
 .table-person-link {
@@ -179,6 +220,7 @@
 	display: inline-flex;
 	align-items: center;
 	gap: 9px;
+	max-width: 100%;
 	font-weight: 500;
 	cursor: pointer;
 	transition: color var(--transition-fast);
@@ -198,6 +240,7 @@
 .table-person-name-text {
 	display: inline;
 	min-width: 0;
+	overflow-wrap: anywhere;
 }
 
 .table-person-surname,
@@ -324,16 +367,29 @@
 		display: none;
 	}
 
-	.table-view .geneo-table-group-row {
-		position: sticky;
+	.table-view .geneo-table-pinned-group {
 		inset-block-start: 0;
-		z-index: 3;
+	}
+
+	.table-view .geneo-table-group-row {
+		position: static;
 	}
 
 	.table-view .geneo-table-group-row th {
 		position: static;
 		width: 100%;
 		box-sizing: border-box;
+	}
+
+	.table-view .geneo-table tr.table-virtual-spacer {
+		display: block;
+		width: 100%;
+	}
+
+	.table-view .geneo-table tr.table-virtual-spacer td {
+		display: block;
+		width: 100%;
+		height: 100%;
 	}
 
 	.table-view .table-person-row {
@@ -443,7 +499,8 @@
 		box-shadow: none;
 	}
 
-	.table-person-row {
-		content-visibility: visible;
+	.table-view .geneo-table-pinned-group,
+	.table-view .geneo-table tr.table-virtual-spacer {
+		display: none !important;
 	}
 }
