@@ -867,10 +867,45 @@ export class TableViewManager {
 		const startId = cleanValue(rootId) || (allIds.length > 0 ? allIds[0] : "");
 		if (startId) {
 			genMap.set(startId, 0);
-			const queue = [startId];
-			let head = 0;
-			while (head < queue.length) {
-				const cur = queue[head++];
+
+			// Фаза 1: прямі предки (лише вгору по parentsOf).
+			// Запобігає потраплянню прямих предків у чуже покоління через подружні
+			// або дочірні зв'язки інших предків при редукції предків (pedigree collapse).
+			const ancQueue = [startId];
+			for (let head = 0; head < ancQueue.length; head++) {
+				const cur = ancQueue[head];
+				const g = genMap.get(cur);
+				const ps = parentsOf.get(cur);
+				if (ps) {
+					ps.forEach((p) => {
+						if (!genMap.has(p)) {
+							genMap.set(p, g + 1);
+							ancQueue.push(p);
+						}
+					});
+				}
+			}
+
+			// Фаза 2: прямі нащадки (лише вниз по childrenOf від startId).
+			const descQueue = [startId];
+			for (let head = 0; head < descQueue.length; head++) {
+				const cur = descQueue[head];
+				const g = genMap.get(cur);
+				const cs = childrenOf.get(cur);
+				if (cs) {
+					cs.forEach((c) => {
+						if (!genMap.has(c)) {
+							genMap.set(c, g - 1);
+							descQueue.push(c);
+						}
+					});
+				}
+			}
+
+			// Фаза 3: бічні родичі, подружжя та інші зв'язані вузли (для GEDCOM / непрямих гілок).
+			const queue = ancQueue.concat(descQueue.slice(1));
+			for (let head = 0; head < queue.length; head++) {
+				const cur = queue[head];
 				const g = genMap.get(cur);
 
 				const ps = parentsOf.get(cur);
