@@ -78,14 +78,45 @@ function initActiveDataDir() {
 }
 initActiveDataDir();
 
-let localSyncTimestamp = 0;
+function readLocalMetadataTimestamp(): number {
+  const candidates = [
+    path.join(ACTIVE_DATA_DIR, "db", "metadata.json"),
+    path.join(process.cwd(), "dist", "data", "db", "metadata.json"),
+    path.join(process.cwd(), "data", "db", "metadata.json"),
+  ];
+  for (const metaPath of candidates) {
+    if (fs.existsSync(metaPath)) {
+      try {
+        const m = JSON.parse(fs.readFileSync(metaPath, "utf8"));
+        if (typeof m.timestamp === "number" && m.timestamp > 0) {
+          return m.timestamp;
+        }
+      } catch (e) {}
+    }
+  }
+  return 0;
+}
+
+let localSyncTimestamp = readLocalMetadataTimestamp();
 let lastFirestoreCheckTime = 0;
 let isRestoring = false;
 
-// Відновлення синхронізованих даних із Firestore
+// Відновлення синхронізованих даних із Firestore (лише якщо вони новіші за локальний бандл)
 async function restoreSyncedDataFromFirestore() {
   if (!process.env.FIREBASE_SERVICE_ACCOUNT) return;
   try {
+    const statusDoc = await fdb.collection("synced_meta").doc("status").get();
+    const remoteTimestamp = statusDoc.exists
+      ? statusDoc.data()?.lastSyncedTimestamp || 0
+      : 0;
+
+    if (remoteTimestamp <= localSyncTimestamp) {
+      console.log(
+        `ℹ️ Bundled database is up-to-date (local: ${localSyncTimestamp} >= Firestore: ${remoteTimestamp}), using bundled database.`,
+      );
+      return;
+    }
+
     const snap = await fdb.collection("synced_sheets").get();
     if (snap.empty) {
       console.log("ℹ️ No remote synced data in Firestore, using bundled database.");
@@ -106,19 +137,7 @@ async function restoreSyncedDataFromFirestore() {
       fs.writeFileSync(targetPath, fileBuf);
     }
 
-    try {
-      const statusDoc = await fdb.collection("synced_meta").doc("status").get();
-      if (statusDoc.exists) {
-        localSyncTimestamp = statusDoc.data()?.lastSyncedTimestamp || Date.now();
-      } else {
-        const metaPath = path.join(ACTIVE_DATA_DIR, "db", "metadata.json");
-        if (fs.existsSync(metaPath)) {
-          const m = JSON.parse(fs.readFileSync(metaPath, "utf8"));
-          localSyncTimestamp = m.timestamp || Date.now();
-        }
-      }
-    } catch (e) {}
-
+    localSyncTimestamp = remoteTimestamp || readLocalMetadataTimestamp() || Date.now();
     console.log(`✅ Successfully restored latest database state from Firestore! Version: ${localSyncTimestamp}`);
   } catch (err) {
     console.warn("⚠️ Could not restore from Firestore:", err);
